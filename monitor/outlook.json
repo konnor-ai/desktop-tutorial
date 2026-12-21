@@ -1,116 +1,64 @@
 {
-  "date": "2026-12-14",
-  "validThrough": "2026-12-18",
+  "date": "2026-12-21",
+  "validThrough": "2026-12-25",
   "rankingDate": "2026-12-09",
-  "summary": "上涨的股票多了，成交还没跟上。三个条件只过了一个，暂按行业轮动看。到 12 月 18 日逐日复核，若两个指数连续两天同站上 20 日线、成交同步放大且上涨面保持，再重新判断。",
+  "summary": "本周财报摘录涵盖存储、云服务、光通信与软件。美光科技披露了长期合约的收入确认进度，甲骨文披露了扩建期间的现金流。",
+  "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+  "sourceLabel": "美光科技季报",
   "scenarios": [
     {
-      "title": "算力放慢，美国经济仍稳",
-      "detail": "先看硬件价格和库存，逐家公司核实订单取消率。出口仍可能有韧性。",
-      "label": "情景一",
-      "source": "https://www.cabis.gov.cn/html/2026/xinwenbaodao_1209/2898.html"
-    },
-    {
-      "title": "算力放慢，美国经济转弱",
-      "detail": "同时下调销量和估值假设。就业、订单和信用一起转弱时，重新检查高负债公司。",
-      "label": "情景二",
-      "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm"
-    },
-    {
-      "title": "算力需求维持",
-      "detail": "硬件利润可能修复。验证云厂预算和真实交付，同时看上涨是否只集中于少数公司。",
-      "label": "情景三",
-      "source": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx"
-    },
-    {
-      "title": "投入增加，回报跟不上",
-      "detail": "资本开支仍强，折旧却可能比利润增长更快。重点看每股现金流和估值压力。",
-      "label": "独立补充",
-      "source": "https://abc.xyz/investor/events/event-details/2026/2026-Q3-Earnings-Call-2026-Ujou16CTw9/default.aspx"
+      "title": "美光科技（MU.US）预计约四分之一将在一年内确认",
+      "detail": "截至 12 月 3 日，剩余履约义务为 1,720 亿美元。公司预计未来 12 个月确认其中约四分之一，剩余部分预计在七年内确认。",
+      "label": "公司预计 · 季报附注 13",
+      "date": "2026-12-17",
+      "validThrough": "2026-12-25",
+      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm"
     }
   ],
   "industries": [
     {
-      "title": "电网设备",
-      "detail": "订单落地后核对交付、毛利和回款，区分国内电网与海外数据中心需求。",
-      "label": "优先核实"
+      "title": "云服务 · 甲骨文（ORCL.US）",
+      "detail": "2027 财年第二季度云收入 143 亿美元，同比增长 80%。当季经营现金净流入约 64 亿美元，自由现金流约为负 244 亿美元。",
+      "label": "季度业绩公告",
+      "date": "2026-12-14",
+      "validThrough": "2026-12-25",
+      "source": "https://investor.oracle.com/investor-news/news-details/2026/Oracle-announces-Strong-Q2-Results-beating-revenue-guidance-by-nearly-1-billion/default.aspx"
     },
     {
-      "title": "CXO",
-      "detail": "先查商业化批次、订单取消率和收现，避免把在手合同直接算成收入。",
-      "label": "优先核实"
-    },
-    {
-      "title": "创新药",
-      "detail": "把自有产品销售、授权首付款和或有里程碑分开估算。",
-      "label": "关注销售",
-      "source": "https://static.cninfo.com.cn/finalpage/2026-10-28/1225629197.PDF"
-    },
-    {
-      "title": "AI 端侧",
-      "detail": "追踪新品出货、终端动销和存货。若成本上涨，核实能否转嫁。",
-      "label": "关注销量"
-    },
-    {
-      "title": "国产算力",
-      "detail": "分开核对国产芯片占比、交付验收和现金回收。海外硬件反弹不能直接证明国内盈利。",
-      "label": "关注收现",
-      "source": "https://static.cninfo.com.cn/finalpage/2026-10-29/1225637120.PDF"
-    },
-    {
-      "title": "黄金股",
-      "detail": "同时核对实际利率、美元、矿山产量和单位成本。金价上涨不一定带来等幅利润。",
-      "label": "单独观察"
-    },
-    {
-      "title": "智能驾驶",
-      "detail": "从定点到量产再到持续订单，核实降价是否吞掉销量增长。",
-      "label": "等量产",
-      "source": "https://static.cninfo.com.cn/finalpage/2026-10-29/1225635630.PDF"
-    },
-    {
-      "title": "商业航天",
-      "detail": "看批量交付、验收和回款。没有新增订单证据时，先检验高估值风险。",
-      "label": "等兑现"
+      "title": "光通信 · 中际旭创（300308.SZ）",
+      "detail": "2026 年前三季度收入 695.47 亿元，归母净利润 222.38 亿元，经营现金净流入 80.08 亿元。",
+      "label": "三季报 · 人民币",
+      "date": "2026-10-30",
+      "validThrough": "2026-12-25",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-10-30/1225643953.PDF#page=2"
     }
   ],
   "changes": [
     {
-      "title": "维持局部修复判断",
-      "detail": "近五天至少三天过半个股上涨，但两个指数还没同步站上均线，成交也不够。",
-      "label": "独立判断",
-      "source": "https://v25q.com/daily/2026-12-14",
-      "date": "2026-12-14",
-      "validThrough": "2026-12-18"
+      "title": "存储 · 美光科技（MU.US）",
+      "detail": "2027 财年第一季度收入 636.13 亿美元，经营现金净流入 482.48 亿美元，上一财年同期经营现金净流入 84.11 亿美元。",
+      "label": "季度财务报表",
+      "date": "2026-12-17",
+      "validThrough": "2026-12-25",
+      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm"
     },
     {
-      "title": "检验估值下调的代价",
-      "detail": "以同口径正盈利计算，市盈率下调 20%，每股收益须增长 25% 才能维持原价。未计分红、费用与汇率。",
-      "label": "研究方法"
+      "title": "软件 · Adobe（ADBE.US）",
+      "detail": "2026 财年第四季度收入 68.66 亿美元，同比增长约 11%。经营现金净流入 28.02 亿美元，去年同期为 31.60 亿美元。",
+      "label": "全年及第四季度业绩公告",
+      "date": "2026-12-09",
+      "validThrough": "2026-12-25",
+      "source": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000177/adbeex991q426.htm"
     }
   ],
   "checks": [
     {
-      "title": "反弹能否扩大",
-      "detail": "沪深 300 收 3,998.25，低于 20 日均线 4,001.54。中证 1000 高于均线。两者近五日均成交额仅为此前二十日的 89.6% 和 95.5%。",
-      "label": "尚未确认",
-      "source": "https://www.csindex.com.cn/#/indices/family/detail?indexCode=000300",
-      "date": "2026-12-14",
-      "validThrough": "2026-12-18"
-    },
-    {
-      "title": "一月美联储决议",
-      "detail": "美国当地时间 1 月 26–27 日开会。会后对照会前利率，预期和决定分开记录。",
-      "label": "待公布",
-      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
-      "validThrough": "2027-01-28"
-    },
-    {
-      "title": "中小盘能否跑赢",
-      "detail": "一季度比较中证 1000 与沪深 300 的表现。另核成长风格，避免混淆规模与风格。",
-      "label": "待验证",
-      "validThrough": "2027-03-31"
+      "title": "美光科技（MU.US）的合同统计范围",
+      "detail": "公司披露的剩余履约义务不含原期限在一年以内的合同，也不含既无固定价格又无价格区间的协议。该数字不能代表合同未来收入总额。",
+      "label": "季报附注 13",
+      "date": "2026-12-17",
+      "validThrough": "2026-12-25",
+      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm"
     }
-  ],
-  "impact": "先查订单、回款和现金流。行情截至日期见跟踪表。"
+  ]
 }
