@@ -10,33 +10,33 @@
     "entryHigh": 141.69,
     "distanceText": "区间内，距上沿 7.01元",
     "entryDistanceText": "高于上沿 11.81元（8.3%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "02269.HK",
     "close": 47.76,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 29.28,
+    "low": 30.01,
     "high": 40.0,
-    "entryLow": 31.77,
+    "entryLow": 32.1,
     "entryHigh": 33.73,
     "distanceText": "高于上沿 7.76港元（19.4%）",
     "entryDistanceText": "高于上沿 14.03港元（41.6%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "03759.HK",
     "close": 34.46,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 16.92,
+    "low": 17.1,
     "high": 23.17,
-    "entryLow": 18.23,
+    "entryLow": 18.32,
     "entryHigh": 19.27,
     "distanceText": "高于上沿 11.29港元（48.7%）",
     "entryDistanceText": "高于上沿 15.19港元（78.8%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "603456.SH",
@@ -49,7 +49,7 @@
     "entryHigh": 11.94,
     "distanceText": "高于上沿 1.64元（11.3%）",
     "entryDistanceText": "高于上沿 4.24元（35.5%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "002821.SZ",
@@ -62,7 +62,7 @@
     "entryHigh": 82.13,
     "distanceText": "高于上沿 45.29元（46.1%）",
     "entryDistanceText": "高于上沿 61.30元（74.6%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "600276.SH",
@@ -75,7 +75,7 @@
     "entryHigh": 41.78,
     "distanceText": "区间内，距上沿 2.24元",
     "entryDistanceText": "高于上沿 3.82元（9.1%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "02096.HK",
@@ -88,7 +88,7 @@
     "entryHigh": 9.15,
     "distanceText": "区间内，距上沿 0.66港元",
     "entryDistanceText": "高于上沿 1.24港元（13.6%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "000963.SZ",
@@ -101,7 +101,7 @@
     "entryHigh": 23.91,
     "distanceText": "区间内，距上沿 3.49元",
     "entryDistanceText": "高于上沿 0.15元（0.6%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "600196.SH",
@@ -114,7 +114,7 @@
     "entryHigh": 16.2,
     "distanceText": "高于上沿 1.62元（8.3%）",
     "entryDistanceText": "高于上沿 4.88元（30.1%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "002028.SZ",
@@ -127,7 +127,7 @@
     "entryHigh": 96.62,
     "distanceText": "区间内，距上沿 11.82元",
     "entryDistanceText": "高于上沿 4.74元（4.9%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "03393.HK",
@@ -140,7 +140,7 @@
     "entryHigh": 8.68,
     "distanceText": "区间内，距上沿 1.22港元",
     "entryDistanceText": "高于上沿 0.55港元（6.3%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "600406.SH",
@@ -153,7 +153,7 @@
     "entryHigh": 22.38,
     "distanceText": "区间内，距上沿 0.04元",
     "entryDistanceText": "高于上沿 2.71元（12.1%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "600312.SH",
@@ -166,46 +166,46 @@
     "entryHigh": 15.92,
     "distanceText": "高于上沿 5.06元（26.5%）",
     "entryDistanceText": "高于上沿 8.26元（51.9%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "603893.SH",
     "close": 235.04,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 113.34,
+    "low": 115.88,
     "high": 171.3,
-    "entryLow": 128.03,
+    "entryLow": 129.22,
     "entryHigh": 139.93,
     "distanceText": "高于上沿 63.74元（37.2%）",
     "entryDistanceText": "高于上沿 95.11元（68.0%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "02382.HK",
     "close": 66.7,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 49.3,
+    "low": 50.12,
     "high": 65.8,
-    "entryLow": 52.99,
+    "entryLow": 53.36,
     "entryHigh": 55.88,
     "distanceText": "高于上沿 0.90港元（1.4%）",
     "entryDistanceText": "高于上沿 10.82港元（19.4%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "301536.SZ",
     "close": 89.36,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 52.53,
+    "low": 54.65,
     "high": 83.55,
-    "entryLow": 59.34,
+    "entryLow": 60.33,
     "entryHigh": 64.86,
     "distanceText": "高于上沿 5.81元（7.0%）",
     "entryDistanceText": "高于上沿 24.50元（37.8%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "002475.SZ",
@@ -218,85 +218,85 @@
     "entryHigh": 38.76,
     "distanceText": "高于上沿 2.38元（5.1%）",
     "entryDistanceText": "高于上沿 10.24元（26.4%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "002273.SZ",
     "close": 22.28,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 14.77,
+    "low": 15.27,
     "high": 20.49,
-    "entryLow": 16.1,
+    "entryLow": 16.33,
     "entryHigh": 17.16,
     "distanceText": "高于上沿 1.79元（8.7%）",
     "entryDistanceText": "高于上沿 5.12元（29.8%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "603019.SH",
     "close": 80.33,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 46.13,
+    "low": 46.88,
     "high": 65.01,
-    "entryLow": 49.58,
+    "entryLow": 49.91,
     "entryHigh": 52.27,
     "distanceText": "高于上沿 15.32元（23.6%）",
     "entryDistanceText": "高于上沿 28.06元（53.7%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "06809.HK",
     "close": 173.6,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 90.87,
+    "low": 93.43,
     "high": 143.26,
-    "entryLow": 102.65,
+    "entryLow": 103.85,
     "entryHigh": 112.19,
     "distanceText": "高于上沿 30.34港元（21.2%）",
     "entryDistanceText": "高于上沿 61.41港元（54.7%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "000977.SZ",
     "close": 46.75,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 37.26,
+    "low": 38.23,
     "high": 53.03,
-    "entryLow": 40.37,
+    "entryLow": 40.81,
     "entryHigh": 42.81,
     "distanceText": "区间内，距上沿 6.28元",
     "entryDistanceText": "高于上沿 3.94元（9.2%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "000938.SZ",
     "close": 24.01,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 14.08,
+    "low": 14.37,
     "high": 20.15,
-    "entryLow": 15.39,
+    "entryLow": 15.53,
     "entryHigh": 16.43,
     "distanceText": "高于上沿 3.86元（19.2%）",
     "entryDistanceText": "高于上沿 7.58元（46.1%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "603596.SH",
     "close": 19.66,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 15.82,
+    "low": 15.99,
     "high": 20.91,
-    "entryLow": 16.96,
+    "entryLow": 17.04,
     "entryHigh": 17.85,
     "distanceText": "区间内，距上沿 1.25元",
     "entryDistanceText": "高于上沿 1.81元（10.1%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "002920.SZ",
@@ -309,20 +309,20 @@
     "entryHigh": 67.32,
     "distanceText": "高于上沿 0.15元（0.2%）",
     "entryDistanceText": "高于上沿 12.09元（18.0%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "02525.HK",
     "close": 15.78,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 5.56,
+    "low": 5.69,
     "high": 9.73,
-    "entryLow": 6.1,
+    "entryLow": 6.16,
     "entryHigh": 6.52,
     "distanceText": "高于上沿 6.05港元（62.2%）",
     "entryDistanceText": "高于上沿 9.26港元（142.0%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "002594.SZ",
@@ -335,7 +335,7 @@
     "entryHigh": 58.25,
     "distanceText": "高于上沿 1.10元（1.5%）",
     "entryDistanceText": "高于上沿 16.20元（27.8%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "002906.SZ",
@@ -348,7 +348,7 @@
     "entryHigh": 21.87,
     "distanceText": "区间内，距上沿 3.70元",
     "entryDistanceText": "高于上沿 0.80元（3.7%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "601899.SH",
@@ -361,59 +361,59 @@
     "entryHigh": 23.86,
     "distanceText": "区间内，距上沿 4.43元",
     "entryDistanceText": "高于上沿 1.18元（4.9%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "000975.SZ",
     "close": 26.32,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 14.93,
+    "low": 15.28,
     "high": 22.0,
-    "entryLow": 16.12,
+    "entryLow": 16.28,
     "entryHigh": 17.04,
     "distanceText": "高于上沿 4.32元（19.6%）",
     "entryDistanceText": "高于上沿 9.28元（54.5%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "600489.SH",
     "close": 19.44,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 11.41,
+    "low": 11.62,
     "high": 16.34,
-    "entryLow": 12.28,
+    "entryLow": 12.37,
     "entryHigh": 12.96,
     "distanceText": "高于上沿 3.10元（19.0%）",
     "entryDistanceText": "高于上沿 6.48元（50.0%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "001270.SZ",
     "close": 83.99,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 27.03,
+    "low": 27.65,
     "high": 42.38,
-    "entryLow": 29.95,
+    "entryLow": 30.23,
     "entryHigh": 32.27,
     "distanceText": "高于上沿 41.61元（98.2%）",
     "entryDistanceText": "高于上沿 51.72元（160.3%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "01045.HK",
     "close": 1.655,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 0.87,
+    "low": 0.88,
     "high": 1.19,
     "entryLow": null,
     "entryHigh": null,
     "distanceText": "高于上沿 0.46港元（39.1%）",
     "entryDistanceText": "暂不开启",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "688102.SH",
@@ -426,32 +426,32 @@
     "entryHigh": 7.97,
     "distanceText": "高于上沿 12.66元（120.3%）",
     "entryDistanceText": "高于上沿 15.21元（190.8%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "002025.SZ",
     "close": 51.63,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 15.61,
+    "low": 16.09,
     "high": 26.79,
-    "entryLow": 17.41,
+    "entryLow": 17.63,
     "entryHigh": 18.85,
     "distanceText": "高于上沿 24.84元（92.7%）",
     "entryDistanceText": "高于上沿 32.78元（173.9%）",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   },
   {
     "symbol": "601698.SH",
     "close": 19.98,
     "tradeDate": "2026-12-18",
     "note": "",
-    "low": 2.33,
+    "low": 2.34,
     "high": 3.25,
     "entryLow": null,
     "entryHigh": null,
     "distanceText": "高于上沿 16.73元（514.8%）",
     "entryDistanceText": "暂不开启",
-    "version": "7381c3f9bbc23051"
+    "version": "3b908873c83edba4"
   }
 ]
