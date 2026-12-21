@@ -1,7 +1,7 @@
 import { R as e, ft as t, n, r, w as i } from "./preferences-D_4EUIQN.js";
 import { t as a } from "./client-D66MbY7L.js";
 import { i as o, l as s, r as c } from "./nav-BA-rlC02.js";
-import { o as l } from "./monitor-CUkQ22Zn.js";
+import { o as l } from "./monitor-DaKCCHbi.js";
 t();
 var u = a(), d = n();
 function f(e) {

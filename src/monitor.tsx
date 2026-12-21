@@ -1,4 +1,5 @@
 import {metric} from './rank-update'
+import {watchCoverage} from './watch-coverage'
 import {ReviewNote} from './ReviewNote'
 import {reviewState} from './position-review'
 import {DisplaySettings} from './nav'
@@ -30,11 +31,41 @@ function summary(rows:Row[]){
  const shut=watched.filter(r=>r.note==='休市')
  return {suspended,missing,shut,expired:watched.length>0&&suspended.length===watched.length}
 }
-function measure(rows:Row[],test:(r:Row)=>boolean){
- const list=rows.filter(r=>r.study)
- const good=list.filter(r=>snapshotPrice(r)&&!staleStudy(r))
- const n=good.filter(test).length
- return !list.length?'—':!good.length?(list.every(staleStudy)?'待复核':list.every(r=>r.note==='休市')?'休市':'待核'):good.length<list.length?(n?n+' · 部分':'待核'):n
+function reviewReason(r:Row,first:boolean){
+ const s=r.study
+ if(!s)return '缺少研究区间'
+ if(s.paused)return s.review?.trim()||'区间已暂停，等待复核'
+ if(staleStudy(r))return '区间已到期或有效期待核'
+ if(r.note==='休市')return '市场休市，等待下次收盘'
+ if(!snapshotPrice(r))return r.note||'收盘价或交易日期待核'
+ const [low,high]=first?[s.entryLow,s.entryHigh]:[s.low,s.high]
+ if(!low||!high||low<=0||high<low||!Number.isFinite(high))return first?'首笔区间待核':'观察区间待核'
+ return ''
+}
+const candidate=(r:Row)=>!!r.study?.eligible&&!r.plan
+const scoped=(key:string)=>['first','ready','near'].includes(key)
+function coverageFor(rows:Row[],key:string){
+ const list=rows.filter(r=>scoped(key)||key==='open'?candidate(r):key==='eligible'?r.study?.eligible:
+  key==='refIn'?r.study&&!r.study.eligible:r.study)
+ return watchCoverage(list,r=>reviewReason(r,key==='first'),filters[key])
+}
+type Coverage=ReturnType<typeof coverageFor>
+function CoverageLine({result,label,partial}:{result:Coverage;label:string;partial?:boolean}){
+ const {checked,pending,count}=result
+ const line=<span className="coverage-line">
+  <strong>{label} {count}{checked.length>0&&' 只'}</strong>
+  <span>已核 {checked.length} 只</span><span>待复核 {pending.length} 只</span>
+  {partial&&<small>仅统计公开研究，未排除持仓</small>}
+ </span>
+ return <div className="watch-coverage">
+  {pending.length?<details open={!result.hits.length}>
+   <summary>{line}<span className="coverage-toggle">复核原因 <ChevronDown size={14}/></span></summary>
+   <ul>{pending.map(({row,reason})=><li key={row.symbol}>
+    <a href={jump(row.symbol)}><span><b>{row.name}</b> <small>{row.symbol}</small></span>
+     <span>{reason}</span><ChevronRight size={14}/></a>
+   </li>)}</ul>
+  </details>:line}
+ </div>
 }
 export function Head({title,note,d}:{title:string;note:string;d:Desk}){
  const {suspended,missing,expired,shut}=summary(d.rows)
@@ -71,7 +102,7 @@ export function Head({title,note,d}:{title:string;note:string;d:Desk}){
  </div>:trading&&<div className="session-note">{trading}交易中，页面显示上次收盘数据。{!locked&&'盘中触发请看提醒。'}</div>}
  {d.error?<div className="ds-alert" role="alert">未取得完整数据，无法判断到价情况。<button onClick={d.refresh}>重试</button></div>:null}
  {(suspended.length>0||missing.length>0||shut.length>0||d.partial)&&<div className="ds-alert" role="status">
- {expired?'全部研究区间已到期或暂停，等待复核。':suspended.length>0?suspended.length+' 只研究区间已停用。':''}
+ 全部跟踪中，{expired?'全部研究区间已到期或暂停，等待复核。':suspended.length>0?suspended.length+' 只研究区间已停用。':''}
  {missing.length>0&&missing.length+' 只收盘或交易日待核。'}{shut.length>0&&shut.length+' 只休市，保留上次收盘。'}{d.partial&&'持仓未核实。'}仅统计可核实项目。</div>}
  </>
 }
@@ -165,40 +196,40 @@ function Headlines({rows}:{rows:Row[]}){
 const near=(r:Row)=>!!(r.study&&waiting(r)&&r.close>r.study.high&&gap(r,false)<=.0300001)
 function Snapshot({d}:{d:Desk}){
  const unlocked=!!token()
- const held=d.rows.filter(r=>r.plan),open=d.rows.filter(waiting)
- const eligible=d.rows.filter(r=>r.study?.eligible&&!r.plan)
- const ref=d.rows.filter(r=>r.study&&!r.study.eligible)
+ const held=d.rows.filter(r=>r.plan)
+ const first=coverageFor(d.rows,'first'),ready=coverageFor(d.rows,'ready'),closeBy=coverageFor(d.rows,'near'),ref=coverageFor(d.rows,'refIn')
+ const open=first.checked
  const toplist=(xs:Row[])=>[...xs].sort((a,b)=>gap(a,true)-gap(b,true)||priority(a)-priority(b)||a.symbol.localeCompare(b.symbol))
- const first=measure(eligible,r=>inside(r,true)),risks=open.filter(x=>x.close<(x.study?.entryLow||x.study?.low||0))
+ const risks=open.filter(atRisk)
  const active=held.filter(inDate)
- const {suspended,missing,expired,shut}=summary(d.rows)
- const incomplete=!!(suspended.length||missing.length||shut.length||d.partial)
- const coverage=unlocked?(held.length?'不含已持有':'持仓重合待核'):''
+ const incomplete=!!(first.pending.length||d.partial)
+ const coverage=d.partial?'未排除持仓':unlocked&&held.length?'不含已持有':''
  const stats=[
  unlocked?['持仓计划',held.length||'—',held.length?active.length+' 条处于交易时段':d.partial?'读取待核':'暂无计划','held']:
  ['全部跟踪',d.rows.length,'A 股与港股','all'],
- ['接近观察',measure(eligible,near),'上沿外 3% 以内','near'],
- ['主板观察区间内',measure(eligible,r=>inside(r)),coverage||'按收盘价统计','ready'],
- ['主板首笔区间内',first,'仍需核实条件','first'],
- ['仅研究到价',measure(ref,r=>inside(r)),'受限或仅参考','refIn']] as const
+ ['接近观察',closeBy.count,closeBy.pending.length?closeBy.summary:'上沿外 3% 以内','near'],
+ ['主板观察区间内',ready.count,ready.pending.length?ready.summary:coverage||'按收盘价统计','ready'],
+ ['主板首笔区间内',first.count,first.summary,'first'],
+ ['仅研究到价',ref.count,ref.pending.length?ref.summary:'受限或仅参考','refIn']] as const
  const out=useOutlook(d.busy)
  const work=[...toplist(risks),...toplist(open.filter(r=>!risks.includes(r)&&(inside(r)||near(r))))]
  const heldRows=held.slice().sort((a,b)=>Number(inDate(b))-Number(inDate(a))||a.plan!.order-b.plan!.order)
- const verified=open.filter(r=>inside(r,true)).length
+ const verified=first.hits.length
  const justWatching=open.filter(r=>inside(r)&&!inside(r,true)).length
  const nearby=open.filter(r=>near(r)&&!inside(r,true)).length
- const title=expired?'区间到期，先复核':incomplete?'部分数据待核':risks.length?risks.length+' 只跌破下沿，先核风险':first===0?'主板暂无股票进入首笔区间':first==='—'?'暂无主板样本':first+' 只进入首笔区间，条件待核'
- const [link,action]=d.partial?[undefined,'重新读取']:incomplete||risks.length?[unlocked?monitor:monitor+'?scope=all','复核跟踪']:
-  verified?[monitor+'?scope=first','查看首笔条件']:unlocked&&held.length?[root+'h/','查看持仓']:[monitor+'?scope=all','查看全部跟踪']
+ const title=d.partial?'持仓读取不完整':risks.length?risks.length+' 只跌破下沿，先核风险':
+  !open.length?(incomplete?'主板首笔区间待复核':'暂无主板样本'):'主板首笔到价 '+verified+' 只'
+ const [link,action]=d.partial?[undefined,'重新读取']:risks.length?[monitor+'?scope=all','复核跟踪']:
+  verified||incomplete?[monitor+'?scope=first',verified?'查看首笔条件':'查看复核原因']:unlocked&&held.length?[root+'h/','查看持仓']:[monitor+'?scope=all','查看全部跟踪']
  const note=d.partial?'持仓未核实，暂时无法排除已持有的股票。':unlocked&&held.length?(active.length?'盘中条件和送达状态请查看实际提醒。':'当前为收盘复核。'):''
  const news=unlocked&&d.recent||[]
- const emphasis=incomplete?'先核对数据，再看区间':risks.length?'低于下沿需先排查风险':verified?'先核订单兑现和止跌条件':justWatching||nearby?'仅观察 '+justWatching+' 只　接近观察 '+nearby+' 只':'暂无接近观察位的主板候选'
+ const emphasis=incomplete?first.summary:risks.length?'低于下沿需先排查风险':verified?'先核订单兑现和止跌条件':justWatching||nearby?'仅观察 '+justWatching+' 只　接近观察 '+nearby+' 只':'暂无接近观察位的主板候选'
  return <><Head d={d} title="今日关注" note="投资观察　/　收盘速览"/>
  <FreshnessPanel d={d} outlook={out}/>
  {!!d.rows.length&&<>
  <div className="day-grid">
  <Lead title={title} emphasis={emphasis} note={note+'收盘到价仍需核实。'} link={link} retry={d.refresh} action={action}/>
- <Pool counts={[verified,justWatching,nearby,open.length-verified-justWatching-nearby]} total={eligible.length} coverage={coverage}/>
+ <Pool counts={[verified,justWatching,nearby,open.length-verified-justWatching-nearby]} total={open.length+first.pending.length} coverage={coverage}/>
  </div>
  <Daily d={d}/>
  <div className="day-grid">
@@ -443,7 +474,9 @@ function Track({d}:{d:Desk}){
  (!industry||r.industry===industry)&&(tab==='held'||((!style||r.study?.style===style)&&(!verify||r.study?.style==='兑现待验证')))&&(!perm||board(r.symbol)===perm)&&(r.name+r.symbol).toLowerCase().includes(q.trim().toLowerCase()))
  const pool=poolFor(scope)
  const allMatches=scope?poolFor('').length:pool.length
- const rows=pool.filter(r=>!scope||filters[scope]?.(r)).sort(compareRows(mode,lists.pin))
+ const resultFor=(key:string)=>coverageFor(poolFor(key),key)
+ const result=scoped(scope)||['refIn','inside','eligible','open'].includes(scope)?coverageFor(pool,scope):null
+ const rows=(result?result.hits:pool.filter(r=>!scope||filters[scope]?.(r))).sort(compareRows(mode,lists.pin))
  const clear=()=>{
   focusList('all')
   for(const f of [setS,setP,setQ,setI,setScope,setVerify])f('')
@@ -455,7 +488,6 @@ function Track({d}:{d:Desk}){
   }
  }
  const grid=view==='grid'
- const eligible=rows.filter(r=>r.study?.eligible&&!r.plan)
  const chooseScope=(v:string)=>{
   setScope(v)
   if(v==='held'){setS('');setVerify('')}
@@ -470,21 +502,21 @@ function Track({d}:{d:Desk}){
  const count=(key:string)=>{
   if(key==='held'&&!held)return '—'
   const pool=poolFor(key)
-  if(key==='ready'||key==='first'||key==='near'){
-   const eligible=pool.filter(r=>r.study?.eligible&&!r.plan)
-   return eligible.length?measure(eligible,filters[key]):0
-  }
   return key?pool.filter(filters[key]).length:pool.length
  }
  const empty=scope==='held'&&!held?(d.partial?'持仓未能加载，请重新检查。':'暂无持仓计划。'):
-  pending&&['first','inside','ready','near','open','eligible','refIn'].includes(scope)?'区间或行情待核，筛选结果不完整。':
-  (q||applied.length)&&allMatches?'当前分类没有匹配项':scope==='first'&&!q&&!applied.length?'暂无股票进入首笔区间':'没有符合条件的股票'
+  result?.checked.length?'已核的 '+result.checked.length+' 只中，'+(scope==='first'?'暂无股票进入首笔区间':'暂无符合条件的股票'):
+  result?.pending.length?'当前范围内的股票均待复核，暂时无法判断。':
+  (q||applied.length||scope)&&allMatches?'当前分类没有匹配项':'没有符合条件的股票'
  return <div className="ds-page watch-center">
  <Head title="机会跟踪" note="A 股与港股　/　机会跟踪" d={d}/>
  {all.length>0&&<>
  <nav className="watch-tabs" aria-label="列表范围">
- {Object.entries(tabs).map(([k,v])=><button key={k} aria-pressed={k===scope} onClick={()=>chooseScope(k)}>
- {v}<span>{count(k)}</span></button>)}
+ {Object.entries(tabs).map(([k,v])=>{
+  const stats=scoped(k)?(k===scope?result:resultFor(k)):null
+  return <button key={k} title={stats?.summary} aria-pressed={k===scope} onClick={()=>chooseScope(k)}>
+   {v}<span>{stats?.count??count(k)}</span></button>
+ })}
  </nav>
  <div className="watch-filters">
  <label className="watch-search"><Search size={17}/><input type="search" aria-label="搜索股票" autoComplete="off" value={q} onChange={e=>setQ(e.target.value)} placeholder="名称或代码"/></label>
@@ -507,14 +539,16 @@ function Track({d}:{d:Desk}){
  <div><button onClick={()=>{filter.current?.close();clear()}}>清空筛选</button><button onClick={()=>filter.current?.close()}>查看 {rows.length} 只</button></div>
  </div></dialog>
  {(!!applied.length||!!q)&&<div className="watch-applied">{applied.map(([text,reset],i)=><button key={i} onClick={reset}>{text}<X size={13}/></button>)}<button onClick={clear}>清空筛选</button></div>}
- {!rows.length&&!d.busy&&<div className="watch-empty"><ScanSearch size={28}/><h2>{empty}</h2>
+ {result&&<CoverageLine key={scope} label={tabs[scope]||ranges[scope]} result={result} partial={d.partial}/>}
+ {!rows.length&&!d.busy&&<div className="watch-empty">{!result&&<ScanSearch size={28}/>}<h2>{empty}</h2>
  {d.partial&&scope==='held'?<button onClick={d.refresh}>重新检查</button>:allMatches&&scope?<button onClick={()=>chooseScope('')}>查看全部匹配 · {allMatches} 只</button>:<button onClick={clear}>清空筛选</button>}
  </div>}
  <WatchResults rows={rows} grid={grid} d={d} mode={mode} choose={choose} scope={scope}/>
  {!!rows.length&&<div className="watch-foot"><span>共 {rows.length} 只 · {scope==='only'?'仅作研究，不计入首笔到价':scope==='held'?'持仓计划请按有效期复核':'按收盘价计算到首笔上沿的回落幅度'}</span>
  <span><i className="watch-mark"/>观察区间<i className="watch-mark inner"/>首笔区间<i className="watch-mark close"/>收盘价</span></div>}
  <details className="watch-rules"><summary>查看跟踪规则与研究排名</summary>
- <p>主板观察 {measure(eligible,r=>inside(r))}　首笔 {measure(eligible,r=>inside(r,true))}　仅研究到价 {measure(rows.filter(r=>!r.study?.eligible),r=>inside(r))}{!locked&&<>　持仓 {held?rows.filter(r=>r.plan).length:'—'}</>}</p>
+ <p>按当前筛选条件，主板观察 {resultFor('ready').count}　首笔到价 {resultFor('first').count}　接近观察 {resultFor('near').count}　仅研究到价 {resultFor('refIn').count}{!locked&&<>　持仓 {count('held')}</>}</p>
+ <p>已核指收盘价、交易日期和对应区间可用于统计。待复核的股票单独列出，不计入到价数量。没有可核实的样本时显示「—」。</p>
  <p>{!locked&&'主板到价排除已解锁的持仓。'}等待更新时按各市场上一交易日收盘价筛选。行情异常、休市和停用的区间不参与统计。回落幅度以收盘价为基数，高于上沿的幅度以上沿为基数。到价后仍要核对经营、止跌、公告和预算。{!locked&&'回补须有同账户减仓记录。'}</p><a href={monitor+'?view=research'}>{locked?'查看行业研究':'四榜对照'} ↗</a></details>
  </>}</div>
 }

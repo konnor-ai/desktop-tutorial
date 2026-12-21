@@ -42,7 +42,7 @@ export function Pool({ counts, total, coverage }: { counts: number[]; total: num
         {coverage && <small>{coverage}</small>}
       </div>
       <div className="pool-total">
-        <b>{used || '—'}</b> 只可核实 {used < total && <small> · {total - used} 只待核</small>}
+        已核 <b>{used}</b> 只 {used < total && <small> · 待复核 {total - used} 只</small>}
       </div>
       <div className="segments" aria-hidden="true">
         {counts.map((n, i) =>
