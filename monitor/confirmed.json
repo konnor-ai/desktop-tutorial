@@ -197,9 +197,9 @@
       "entryHigh": 23.91,
       "condition": "条件候选，待基本面和走势确认",
       "atr": 0.63,
-      "check": "2027年看处方医院复购、工业毛利与经营现金。若覆盖医院增加却没有持续处方，或者应收加快，低倍数吸引力减弱。",
-      "businessDate": "2026-12-11",
-      "businessEvidence": "https://static.cninfo.com.cn/finalpage/2026-10-29/1225637393.PDF#page=6",
+      "check": "QX005N合作已终止，约1.032亿元费用及利息待核到账，不计销售。继续看处方复购、工业毛利与经营现金流，若应收加快则复核估值。",
+      "businessDate": "2026-12-19",
+      "businessEvidence": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-12-19/d53560ba-8416-41fb-aacb-7fca9584915a.PDF",
       "validThrough": "2026-12-25",
       "review": "2026-12-25 收盘后复核，重大变化先停用",
       "eligible": true,
@@ -890,9 +890,6 @@
   ],
   "sessions": {
     "A": {
-      "2026-12-03": 900,
-      "2026-12-04": 900,
-      "2026-12-05": 0,
       "2026-12-06": 0,
       "2026-12-07": 900,
       "2026-12-08": 900,
@@ -921,9 +918,6 @@
       "2026-12-31": 900
     },
     "HK": {
-      "2026-12-03": 960,
-      "2026-12-04": 960,
-      "2026-12-05": 0,
       "2026-12-06": 0,
       "2026-12-07": 960,
       "2026-12-08": 960,
@@ -982,7 +976,10 @@
       "2027-01-30": 0,
       "2027-01-31": 0,
       "2027-02-01": 960,
-      "2027-02-02": 960
+      "2027-02-02": 960,
+      "2027-02-03": 960,
+      "2027-02-04": 960,
+      "2027-02-05": 720
     }
   },
   "symbols": [
@@ -1024,285 +1021,285 @@
   ],
   "previous": {
     "603259.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 150.7,
+      "tradeDate": "2026-12-18",
+      "close": 153.5,
       "low": 127.09,
       "high": 160.51,
       "entryLow": 135.32,
       "entryHigh": 141.69
     },
     "02269.HK": {
-      "tradeDate": "2026-12-17",
-      "close": 46.9,
-      "low": 29.28,
+      "tradeDate": "2026-12-18",
+      "close": 47.76,
+      "low": 30.01,
       "high": 40.0,
-      "entryLow": 31.77,
+      "entryLow": 32.1,
       "entryHigh": 33.73
     },
     "03759.HK": {
-      "tradeDate": "2026-12-17",
-      "close": 33.16,
-      "low": 16.92,
+      "tradeDate": "2026-12-18",
+      "close": 34.46,
+      "low": 17.1,
       "high": 23.17,
-      "entryLow": 18.23,
+      "entryLow": 18.32,
       "entryHigh": 19.27
     },
     "603456.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 16,
+      "tradeDate": "2026-12-18",
+      "close": 16.18,
       "low": 10.71,
       "high": 14.54,
       "entryLow": 11.4,
       "entryHigh": 11.94
     },
     "002821.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 143.51,
+      "tradeDate": "2026-12-18",
+      "close": 143.43,
       "low": 71.56,
       "high": 98.14,
       "entryLow": 77.48,
       "entryHigh": 82.13
     },
     "600276.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 45.55,
+      "tradeDate": "2026-12-18",
+      "close": 45.6,
       "low": 37.48,
       "high": 47.84,
       "entryLow": 39.9,
       "entryHigh": 41.78
     },
     "02096.HK": {
-      "tradeDate": "2026-12-17",
-      "close": 10.48,
+      "tradeDate": "2026-12-18",
+      "close": 10.39,
       "low": 8.2,
       "high": 11.05,
       "entryLow": 8.74,
       "entryHigh": 9.15
     },
     "000963.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 24.12,
+      "tradeDate": "2026-12-18",
+      "close": 24.06,
       "low": 21.45,
       "high": 27.55,
       "entryLow": 22.84,
       "entryHigh": 23.91
     },
     "600196.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 21.1,
+      "tradeDate": "2026-12-18",
+      "close": 21.08,
       "low": 14.53,
       "high": 19.46,
       "entryLow": 15.47,
       "entryHigh": 16.2
     },
     "002028.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 101.81,
+      "tradeDate": "2026-12-18",
+      "close": 101.36,
       "low": 82.3,
       "high": 113.18,
       "entryLow": 90.29,
       "entryHigh": 96.62
     },
     "03393.HK": {
-      "tradeDate": "2026-12-17",
-      "close": 9.21,
+      "tradeDate": "2026-12-18",
+      "close": 9.23,
       "low": 7.51,
       "high": 10.45,
       "entryLow": 8.16,
       "entryHigh": 8.68
     },
     "600406.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 25.05,
+      "tradeDate": "2026-12-18",
+      "close": 25.09,
       "low": 20.07,
       "high": 25.13,
       "entryLow": 21.37,
       "entryHigh": 22.38
     },
     "600312.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 23.83,
+      "tradeDate": "2026-12-18",
+      "close": 24.18,
       "low": 14.28,
       "high": 19.12,
       "entryLow": 15.2,
       "entryHigh": 15.92
     },
     "603893.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 239,
-      "low": 113.34,
+      "tradeDate": "2026-12-18",
+      "close": 235.04,
+      "low": 115.88,
       "high": 171.3,
-      "entryLow": 128.03,
+      "entryLow": 129.22,
       "entryHigh": 139.93
     },
     "02382.HK": {
-      "tradeDate": "2026-12-17",
-      "close": 66.1,
-      "low": 49.3,
+      "tradeDate": "2026-12-18",
+      "close": 66.7,
+      "low": 50.12,
       "high": 65.8,
-      "entryLow": 52.99,
+      "entryLow": 53.36,
       "entryHigh": 55.88
     },
     "301536.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 91.96,
-      "low": 52.53,
+      "tradeDate": "2026-12-18",
+      "close": 89.36,
+      "low": 54.65,
       "high": 83.55,
-      "entryLow": 59.34,
+      "entryLow": 60.33,
       "entryHigh": 64.86
     },
     "002475.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 48.89,
+      "tradeDate": "2026-12-18",
+      "close": 49,
       "low": 33.78,
       "high": 46.62,
       "entryLow": 36.57,
       "entryHigh": 38.76
     },
     "002273.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 22.8,
-      "low": 14.77,
+      "tradeDate": "2026-12-18",
+      "close": 22.28,
+      "low": 15.27,
       "high": 20.49,
-      "entryLow": 16.1,
+      "entryLow": 16.33,
       "entryHigh": 17.16
     },
     "603019.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 81.19,
-      "low": 46.13,
+      "tradeDate": "2026-12-18",
+      "close": 80.33,
+      "low": 46.88,
       "high": 65.01,
-      "entryLow": 49.58,
+      "entryLow": 49.91,
       "entryHigh": 52.27
     },
     "06809.HK": {
-      "tradeDate": "2026-12-17",
-      "close": 177.3,
-      "low": 90.87,
+      "tradeDate": "2026-12-18",
+      "close": 173.6,
+      "low": 93.43,
       "high": 143.26,
-      "entryLow": 102.65,
+      "entryLow": 103.85,
       "entryHigh": 112.19
     },
     "000977.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 47.23,
-      "low": 37.26,
+      "tradeDate": "2026-12-18",
+      "close": 46.75,
+      "low": 38.23,
       "high": 53.03,
-      "entryLow": 40.37,
+      "entryLow": 40.81,
       "entryHigh": 42.81
     },
     "000938.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 24.68,
-      "low": 14.08,
+      "tradeDate": "2026-12-18",
+      "close": 24.01,
+      "low": 14.37,
       "high": 20.15,
-      "entryLow": 15.39,
+      "entryLow": 15.53,
       "entryHigh": 16.43
     },
     "603596.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 20.25,
-      "low": 15.82,
+      "tradeDate": "2026-12-18",
+      "close": 19.66,
+      "low": 15.99,
       "high": 20.91,
-      "entryLow": 16.96,
+      "entryLow": 17.04,
       "entryHigh": 17.85
     },
     "002920.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 79.96,
+      "tradeDate": "2026-12-18",
+      "close": 79.41,
       "low": 59.65,
       "high": 79.26,
       "entryLow": 63.96,
       "entryHigh": 67.32
     },
     "02525.HK": {
-      "tradeDate": "2026-12-17",
-      "close": 14.46,
-      "low": 5.56,
+      "tradeDate": "2026-12-18",
+      "close": 15.78,
+      "low": 5.69,
       "high": 9.73,
-      "entryLow": 6.1,
+      "entryLow": 6.16,
       "entryHigh": 6.52
     },
     "002594.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 74.59,
+      "tradeDate": "2026-12-18",
+      "close": 74.45,
       "low": 52.25,
       "high": 73.35,
       "entryLow": 55.63,
       "entryHigh": 58.25
     },
     "002906.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 23.19,
+      "tradeDate": "2026-12-18",
+      "close": 22.67,
       "low": 19.61,
       "high": 26.37,
       "entryLow": 20.88,
       "entryHigh": 21.87
     },
     "601899.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 25.25,
+      "tradeDate": "2026-12-18",
+      "close": 25.04,
       "low": 21.4,
       "high": 29.47,
       "entryLow": 22.78,
       "entryHigh": 23.86
     },
     "000975.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 26.45,
-      "low": 14.93,
+      "tradeDate": "2026-12-18",
+      "close": 26.32,
+      "low": 15.28,
       "high": 22.0,
-      "entryLow": 16.12,
+      "entryLow": 16.28,
       "entryHigh": 17.04
     },
     "600489.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 19.6,
-      "low": 11.41,
+      "tradeDate": "2026-12-18",
+      "close": 19.44,
+      "low": 11.62,
       "high": 16.34,
-      "entryLow": 12.28,
+      "entryLow": 12.37,
       "entryHigh": 12.96
     },
     "001270.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 85.85,
-      "low": 27.03,
+      "tradeDate": "2026-12-18",
+      "close": 83.99,
+      "low": 27.65,
       "high": 42.38,
-      "entryLow": 29.95,
+      "entryLow": 30.23,
       "entryHigh": 32.27
     },
     "01045.HK": {
-      "tradeDate": "2026-12-17",
-      "close": 1.7,
-      "low": 0.87,
+      "tradeDate": "2026-12-18",
+      "close": 1.655,
+      "low": 0.88,
       "high": 1.19,
       "entryLow": null,
       "entryHigh": null
     },
     "688102.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 23.81,
+      "tradeDate": "2026-12-18",
+      "close": 23.18,
       "low": 6.53,
       "high": 10.52,
       "entryLow": 7.33,
       "entryHigh": 7.97
     },
     "002025.SZ": {
-      "tradeDate": "2026-12-17",
-      "close": 53.06,
-      "low": 15.61,
+      "tradeDate": "2026-12-18",
+      "close": 51.63,
+      "low": 16.09,
       "high": 26.79,
-      "entryLow": 17.41,
+      "entryLow": 17.63,
       "entryHigh": 18.85
     },
     "601698.SH": {
-      "tradeDate": "2026-12-17",
-      "close": 20.15,
-      "low": 2.33,
+      "tradeDate": "2026-12-18",
+      "close": 19.98,
+      "low": 2.34,
       "high": 3.25,
       "entryLow": null,
       "entryHigh": null
     }
   },
-  "version": "3b908873c83edba4"
+  "version": "2855e627a218cde1"
 }
