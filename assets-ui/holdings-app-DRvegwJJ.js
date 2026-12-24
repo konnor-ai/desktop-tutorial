@@ -1,7 +1,7 @@
-import { M as e, d as t, dt as n, ft as r, i, lt as a, mt as o, n as s, ut as c } from "./preferences-D_4EUIQN.js";
-import { l, n as u } from "./nav-BA-rlC02.js";
-import { t as d } from "./client-D66MbY7L.js";
-import { A as f, B as p, C as m, D as h, E as g, F as _, G as v, H as y, I as b, K as x, L as S, M as C, N as w, O as T, P as E, R as D, S as O, T as k, U as A, V as j, W as M, _ as N, a as P, b as F, c as I, d as L, f as R, g as z, h as B, i as V, j as H, k as U, l as W, n as G, o as K, p as q, r as ee, s as te, t as ne, u as re, v as ie, w as ae, x as oe, y as se, z as J } from "./select-Bo9QYof9.js";
+import { M as e, _t as t, d as n, ft as r, ht as i, i as a, mt as o, n as s, pt as c } from "./preferences-Cga1MnI9.js";
+import { l, n as u } from "./nav-CaB5KHxc.js";
+import { t as d } from "./client-BnZaxuDw.js";
+import { A as f, B as p, C as m, D as h, E as g, F as _, G as v, H as y, I as b, K as x, L as S, M as C, N as w, O as T, P as E, R as D, S as O, T as k, U as A, V as j, W as M, _ as N, a as P, b as F, c as I, d as L, f as R, g as z, h as B, i as V, j as H, k as U, l as W, n as G, o as K, p as q, r as ee, s as te, t as ne, u as re, v as ie, w as ae, x as oe, y as se, z as J } from "./select-4axr_ejU.js";
 import { a as ce, c as le, i as ue, n as de, o as Y, s as fe, t as pe } from "./plot-theme-mRBv3Wig.js";
 // node_modules/lucide-react/dist/esm/icons/arrow-down-right.mjs
 var me = {
@@ -16,7 +16,7 @@ var me = {
 	}]]
 };
 me.node;
-var he = n(me), ge = {
+var he = o(me), ge = {
 	name: "circle-question-mark",
 	size: 24,
 	node: [
@@ -38,7 +38,7 @@ var he = n(me), ge = {
 	aliases: ["help-circle", "circle-help"]
 };
 ge.node;
-var _e = n(ge), ve = {
+var _e = o(ge), ve = {
 	name: "external-link",
 	size: 24,
 	node: [
@@ -57,7 +57,7 @@ var _e = n(ge), ve = {
 	]
 };
 ve.node;
-var ye = n(ve), be = {
+var ye = o(ve), be = {
 	name: "shield-check",
 	size: 24,
 	node: [["path", {
@@ -69,7 +69,7 @@ var ye = n(ve), be = {
 	}]]
 };
 be.node;
-var xe = n(be), X = /* @__PURE__ */ o(r(), 1), Se = /*#__PURE__*/ X.createContext(void 0);
+var xe = o(be), X = /* @__PURE__ */ t(i(), 1), Se = /*#__PURE__*/ X.createContext(void 0);
 function Ce() {
 	let e = X.useContext(Se);
 	if (e === void 0) throw Error(j(64));
@@ -592,11 +592,11 @@ function Ke({ className: e, ...t }) {
 }
 // src/stock-detail.tsx
 var Q = (e) => e.toFixed(2), $ = (e) => (e >= 0 ? "+" : "") + e.toFixed(2) + "%";
-function qe({ stock: n, bars: r, days: a, trades: o, snapshotDate: s }) {
-	let c = X.useRef(null), l = X.useRef(null), u = e().rows.find((e) => e.symbol === n.symbol && e.plan && t(e)), [d, f] = X.useState(null), [p, m] = X.useState("");
+function qe({ stock: t, bars: r, days: i, trades: o, snapshotDate: s }) {
+	let c = X.useRef(null), l = X.useRef(null), u = e().rows.find((e) => e.symbol === t.symbol && e.plan && n(e)), [d, f] = X.useState(null), [p, m] = X.useState("");
 	X.useEffect(() => {
 		if (!c.current) return;
-		let e = c.current, t = ce(e, {
+		let e = c.current, n = ce(e, {
 			height: 300,
 			autoSize: !0,
 			layout: {
@@ -637,9 +637,9 @@ function qe({ stock: n, bars: r, days: a, trades: o, snapshotDate: s }) {
 				horzTouchDrag: !0,
 				vertTouchDrag: !1
 			}
-		}), d = pe(t);
-		l.current = t;
-		let p = t.addSeries(le, {
+		}), d = pe(n);
+		l.current = n;
+		let p = n.addSeries(le, {
 			upColor: "#d55b54",
 			downColor: "#15936e",
 			borderUpColor: "#d55b54",
@@ -648,7 +648,7 @@ function qe({ stock: n, bars: r, days: a, trades: o, snapshotDate: s }) {
 			wickDownColor: "#15936e",
 			priceLineVisible: !0,
 			lastValueVisible: !0
-		}), h = r.slice(-a);
+		}), h = r.slice(-i);
 		p.setData(h.map(([e, t, n, r, i]) => ({
 			time: e,
 			open: t,
@@ -672,11 +672,11 @@ function qe({ stock: n, bars: r, days: a, trades: o, snapshotDate: s }) {
 				text: t[0].side === "BUY" ? "买" : "卖"
 			};
 		});
-		if (fe(p, v), t.subscribeCrosshairMove((e) => {
+		if (fe(p, v), n.subscribeCrosshairMove((e) => {
 			let t = String(e.hoveredInfo?.objectId ?? e.hoveredObjectId ?? ""), n = _.get(t);
 			m(n ? n.map((e) => `${e.time} ${e.side === "BUY" ? "买入" : "卖出"} ${e.quantity}股 @ ${Q(e.price)}元`).join("；") : "");
-		}), n.cost && n.cost > 0 && p.createPriceLine({
-			price: n.cost,
+		}), t.cost && t.cost > 0 && p.createPriceLine({
+			price: t.cost,
 			color: "#726599",
 			lineWidth: 1,
 			lineStyle: Y.Dashed,
@@ -690,7 +690,7 @@ function qe({ stock: n, bars: r, days: a, trades: o, snapshotDate: s }) {
 			"回补复核",
 			u.plan.cover,
 			"#347d68"
-		]]) for (let r of i(t) || []) p.createPriceLine({
+		]]) for (let r of a(t) || []) p.createPriceLine({
 			price: r,
 			color: n,
 			lineWidth: 1,
@@ -698,23 +698,23 @@ function qe({ stock: n, bars: r, days: a, trades: o, snapshotDate: s }) {
 			title: e,
 			axisLabelVisible: !1
 		});
-		n.technical && (p.createPriceLine({
-			price: n.technical.low,
+		t.technical && (p.createPriceLine({
+			price: t.technical.low,
 			color: "#219b79",
 			lineWidth: 1,
 			lineStyle: Y.Dashed,
 			axisLabelVisible: !0,
 			title: "20日低"
 		}), p.createPriceLine({
-			price: n.technical.high,
+			price: t.technical.high,
 			color: "#c2934b",
 			lineWidth: 1,
 			lineStyle: Y.Dashed,
 			axisLabelVisible: !0,
 			title: "5日高"
-		})), t.timeScale().fitContent();
+		})), n.timeScale().fitContent();
 		let y = new Map(h.map((e) => [e[0], e]));
-		t.subscribeCrosshairMove((e) => {
+		n.subscribeCrosshairMove((e) => {
 			let t = typeof e.time == "string" ? e.time : "";
 			f(y.get(t) ?? null);
 		});
@@ -723,12 +723,12 @@ function qe({ stock: n, bars: r, days: a, trades: o, snapshotDate: s }) {
 			t === b || t <= 0 || (b = t, cancelAnimationFrame(x), x = requestAnimationFrame(() => {}));
 		});
 		return S.observe(e), () => {
-			S.disconnect(), cancelAnimationFrame(x), l.current = null, d(), t.remove();
+			S.disconnect(), cancelAnimationFrame(x), l.current = null, d(), n.remove();
 		};
 	}, [
-		n,
+		t,
 		r,
-		a,
+		i,
 		o,
 		s,
 		u?.plan?.reduce,
@@ -755,7 +755,7 @@ function qe({ stock: n, bars: r, days: a, trades: o, snapshotDate: s }) {
 		/* @__PURE__ */ (0, Z.jsx)("div", {
 			className: "sd-chart",
 			ref: c,
-			"aria-label": `${n.name}前复权日K线，可拖动和缩放`,
+			"aria-label": `${t.name}前复权日K线，可拖动和缩放`,
 			role: "img"
 		}),
 		/* @__PURE__ */ (0, Z.jsxs)("div", {
@@ -788,7 +788,7 @@ function qe({ stock: n, bars: r, days: a, trades: o, snapshotDate: s }) {
 	] });
 }
 function Je({ stock: e, snapshotDate: t, researchDate: n }) {
-	let r = e.bookCases?.map((t) => ({
+	let i = e.bookCases?.map((t) => ({
 		name: t.name,
 		low: e.bps * (t.bpsFactor ?? 1) * t.lo,
 		high: e.bps * (t.bpsFactor ?? 1) * t.hi,
@@ -804,7 +804,7 @@ function Je({ stock: e, snapshotDate: t, researchDate: n }) {
 		high: t * r,
 		formula: `EPS 约 ${Q(t)} 元 × PE ${n}–${r} 倍（计算使用未取整数据）`,
 		basis: e.scenarioNotes?.[i] ?? ""
-	})) ?? [], i = Math.max(e.price, ...r.map((e) => e.high)) * 1.08;
+	})) ?? [], a = Math.max(e.price, ...i.map((e) => e.high)) * 1.08;
 	return /* @__PURE__ */ (0, Z.jsxs)("section", {
 		className: "sd-panel sd-valuation",
 		"aria-labelledby": "sd-valuation-title",
@@ -854,7 +854,7 @@ function Je({ stock: e, snapshotDate: t, researchDate: n }) {
 			}),
 			/* @__PURE__ */ (0, Z.jsx)("div", {
 				className: "sd-scenario-grid",
-				children: r.map((n, r) => /* @__PURE__ */ (0, Z.jsxs)("article", {
+				children: i.map((n, r) => /* @__PURE__ */ (0, Z.jsxs)("article", {
 					className: `sd-scenario sd-scenario-${r}`,
 					children: [
 						/* @__PURE__ */ (0, Z.jsxs)("div", {
@@ -890,10 +890,10 @@ function Je({ stock: e, snapshotDate: t, researchDate: n }) {
 						/* @__PURE__ */ (0, Z.jsxs)("div", {
 							className: "sd-case-rail",
 							children: [/* @__PURE__ */ (0, Z.jsx)("span", { style: {
-								left: `${n.low / i * 100}%`,
-								width: `${(n.high - n.low) / i * 100}%`
+								left: `${n.low / a * 100}%`,
+								width: `${(n.high - n.low) / a * 100}%`
 							} }), /* @__PURE__ */ (0, Z.jsx)("i", {
-								style: { left: `${e.price / i * 100}%` },
+								style: { left: `${e.price / a * 100}%` },
 								title: `收盘价 ${Q(e.price)} 元`
 							})]
 						}),
@@ -917,7 +917,7 @@ function Je({ stock: e, snapshotDate: t, researchDate: n }) {
 			}),
 			/* @__PURE__ */ (0, Z.jsxs)("details", {
 				className: "sd-disclosure",
-				children: [/* @__PURE__ */ (0, Z.jsxs)("summary", { children: [/* @__PURE__ */ (0, Z.jsxs)("span", { children: [/* @__PURE__ */ (0, Z.jsx)(_e, { size: 16 }), " 查看估值依据与限制"] }), /* @__PURE__ */ (0, Z.jsx)(a, { size: 16 })] }), /* @__PURE__ */ (0, Z.jsxs)("div", {
+				children: [/* @__PURE__ */ (0, Z.jsxs)("summary", { children: [/* @__PURE__ */ (0, Z.jsxs)("span", { children: [/* @__PURE__ */ (0, Z.jsx)(_e, { size: 16 }), " 查看估值依据与限制"] }), /* @__PURE__ */ (0, Z.jsx)(r, { size: 16 })] }), /* @__PURE__ */ (0, Z.jsxs)("div", {
 					className: "sd-disclosure-body",
 					children: [
 						/* @__PURE__ */ (0, Z.jsx)("p", { children: e.assumptions }),

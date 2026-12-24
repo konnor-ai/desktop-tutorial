@@ -1,4 +1,4 @@
-import { dt as e } from "./preferences-D_4EUIQN.js";
+import { mt as e } from "./preferences-Cga1MnI9.js";
 // node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs
 var t = {
 	name: "refresh-cw",

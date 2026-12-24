@@ -1,5 +1,5 @@
 import {metric} from './rank-update'
-import {watchCoverage} from './watch-coverage'
+import {watchCoverage,entryMarker,validWatchRange} from './watch-coverage'
 import {ReviewNote} from './ReviewNote'
 import {reviewState} from './position-review'
 import {DisplaySettings} from './nav'
@@ -67,6 +67,18 @@ function CoverageLine({result,label,partial}:{result:Coverage;label:string;parti
   </details>:line}
  </div>
 }
+function PriorCloses({d}:{d:Desk}){
+ if(!d.fallback?.length)return null
+ return <section className="prior-closes" aria-label="上次核对的公开收盘价">
+ <h2>上次核对的公开收盘价 · {d.fallback.length} 只</h2>
+ <p>仅供回看。完整数据更新后，页面会自动恢复筛选。</p>
+ <table><thead><tr><th>名称 / 代码</th><th>交易日</th><th>收盘价</th></tr></thead>
+ <tbody>{d.fallback.map(r=><tr key={r.symbol}>
+ <th scope="row">{r.name}<small>{r.symbol}</small></th>
+ <td><time dateTime={r.tradeDate}>{r.tradeDate}</time></td>
+ <td>{r.currency==='港元'?'HK$':'¥'}{price(r.close)}</td>
+ </tr>)}</tbody></table></section>
+}
 export function Head({title,note,d}:{title:string;note:string;d:Desk}){
  const {suspended,missing,expired,shut}=summary(d.rows)
  const [expanded,setExpanded]=React.useState(false)
@@ -89,19 +101,21 @@ export function Head({title,note,d}:{title:string;note:string;d:Desk}){
  {!locked&&title!=='今日关注'&&d.hub&&<Comparer d={d}/>}
  </div></div>
  <div className="ds-meta">
- <button className="meta-dates" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)} title="查看交易日与市场状态"><Clock3 size={14}/><span className="meta-stamp">{date} 收盘<span className="meta-kind">快照</span></span><ChevronDown size={12}/></button>
- <span className="meta-state">非实时<i/><span role="status">{d.busy?'正在核对':d.message}</span>
+ <button className="meta-dates" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)} title="查看交易日与市场状态"><Clock3 size={14}/><span className="meta-stamp">{date?<>{date} 收盘<span className="meta-kind">快照</span></>:d.error?'更新未完成':'收盘核对中'}</span><ChevronDown size={12}/></button>
+ <span className="meta-state">非实时<i/><span role="status">{d.busy?'正在核对':d.error?'等待重试':d.message}</span>
  <button className="ds-refresh" onClick={d.refresh} disabled={d.busy} aria-label="检查更新" title="检查更新"><RefreshCw size={14}/></button></span>
  </div>
  {expanded&&<div className="meta-more">{markets.map(m=>
   <span key={m.name}>{m.name} {m.dates.join(' / ')} · {m.label}{m.waiting&&' · 等待更新'}</span>)}
+ {d.checked&&<span>本页核对时间（北京）{new Date(d.checked).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})}</span>}
+ <span>页面在前台时每 5 分钟检查收盘更新</span>
  <span>{d.message}</span><button onClick={d.refresh} disabled={d.busy}>{d.busy?'核对中':'检查更新'}</button></div>}
  {pending.length>0?<div className="session-note" role="status">
   <strong>{closed}已收盘</strong>{trading&&'，'+trading+'交易中'}。{pending.some(m=>m.due)?'今日收盘数据尚未发布':'预计 16:30 开始更新'}，
   {pending.length<markets.length&&!trading?closed:'当前'}仍按 {snapshotDay} 收盘价筛选。
  </div>:trading&&<div className="session-note">{trading}交易中，页面显示上次收盘数据。{!locked&&'盘中触发请看提醒。'}</div>}
- {d.error?<div className="ds-alert" role="alert">未取得完整数据，无法判断到价情况。<button onClick={d.refresh}>重试</button></div>:null}
- {(suspended.length>0||missing.length>0||shut.length>0||d.partial)&&<div className="ds-alert" role="status">
+ {d.error?<div className="ds-alert" role="alert">{d.message}，已暂停到价判断。<button onClick={d.refresh} disabled={d.busy}>{d.busy?'核对中':'重试'}</button></div>:null}
+ {(suspended.length>0||missing.length>0||shut.length>0||d.partial&&!d.error)&&<div className="ds-alert" role="status">
  全部跟踪中，{expired?'全部研究区间已到期或暂停，等待复核。':suspended.length>0?suspended.length+' 只研究区间已停用。':''}
  {missing.length>0&&missing.length+' 只收盘或交易日待核。'}{shut.length>0&&shut.length+' 只休市，保留上次收盘。'}{d.partial&&'持仓未核实。'}仅统计可核实项目。</div>}
  </>
@@ -109,8 +123,8 @@ export function Head({title,note,d}:{title:string;note:string;d:Desk}){
 
 function Gauge({row:r}:{row:Row}){
  const s=r.study
- if(!s||staleStudy(r)||!snapshotPrice(r))return null
- return <div className="detail-scale"><PriceScale r={r} expanded/><Legend/></div>
+ if(!s||!validWatchRange(s)||staleStudy(r)||!snapshotPrice(r))return null
+ return <div className="detail-scale"><PriceScale r={r} expanded/><Legend entry={entryMarker(r)}/></div>
 }
 export function Evidence({f}:{f:Firm}){
  return <section className="ds-evidence">
@@ -225,7 +239,7 @@ function Snapshot({d}:{d:Desk}){
  const news=unlocked&&d.recent||[]
  const emphasis=incomplete?first.summary:risks.length?'低于下沿需先排查风险':verified?'先核订单兑现和止跌条件':justWatching||nearby?'仅观察 '+justWatching+' 只　接近观察 '+nearby+' 只':'暂无接近观察位的主板候选'
  return <><Head d={d} title="今日关注" note="投资观察　/　收盘速览"/>
- <FreshnessPanel d={d} outlook={out}/>
+ {d.error?<PriorCloses d={d}/>:<FreshnessPanel d={d} outlook={out}/>}
  {!!d.rows.length&&<>
  <div className="day-grid">
  <Lead title={title} emphasis={emphasis} note={note+'收盘到价仍需核实。'} link={link} retry={d.refresh} action={action}/>
@@ -287,8 +301,8 @@ function compareRows(mode:string,pins:string[]){
 // Scale the verified range and close together. Reference-only rows have no actionable entry marker.
 function WatchRange({r}:{r:Row}){
  const s=r.study
- if(!s||r.plan||!snapshotPrice(r)||staleStudy(r))return null
- const entry=s.eligible&&s.entryLow!=null&&s.entryHigh!=null
+ if(!s||!validWatchRange(s)||r.plan||!snapshotPrice(r)||staleStudy(r))return null
+ const entry=entryMarker(r)
  const min=Math.min(s.low,r.close,entry?s.entryLow!:s.low),max=Math.max(s.high,r.close,entry?s.entryHigh!:s.high)
  if(!(max>min))return null
  const x=(n:number)=>(n-min)/(max-min)*100
@@ -303,6 +317,7 @@ function WatchDetail({r,d}:{r:Row,d:Desk}){
  const s=r.study,f=d.hub?.stocks.find(v=>v.symbol===r.symbol),lists=useLists()
  const starred=lists.star.includes(r.symbol)
  const live=s&&snapshotPrice(r)&&!staleStudy(r)
+ const entry=entryMarker(r)
  const distance=watchGap(r)
  const change=closeChange(r,snapshotPrice(r),!!live)
  const [review,...rest]=s?.review.split('，')||[]
@@ -322,8 +337,8 @@ function WatchDetail({r,d}:{r:Row,d:Desk}){
  </details>:<>
  {!r.plan&&<WatchRange r={r}/>}
  <div className="watch-info"><span><i className="watch-mark"/>观察区间</span><b>{s.watch}</b></div>
- <div className="watch-info"><span>{!r.plan&&s.eligible&&<i className="watch-mark inner"/>}{r.plan?'原首笔模型 · 已持有':s.eligible?'首笔区间':'跟踪用途'}</span><b>{r.plan||s.eligible?s.entry:s.entryHigh?'仅研究，参考 '+s.entry:'仅压力测试'}</b></div>
- {!r.plan&&s.eligible&&<div className="watch-info watch-amount"><span>{distance?'距首笔上沿':'首笔区间位置'}</span>
+ <div className="watch-info"><span>{entry&&<i className="watch-mark inner"/>}{r.plan?'原首笔模型 · 已持有':entry?'首笔区间':'跟踪用途'}</span><b>{r.plan||entry?s.entry:s.entryHigh?'仅研究，参考 '+s.entry:'仅压力测试'}</b></div>
+ {entry&&<div className="watch-info watch-amount"><span>{distance?'距首笔上沿':'首笔区间位置'}</span>
  <b>{distance?<>还需回落 {distance.amount} {unit(r)}<span>（{distance.pct}）</span></>:remaining(r)}</b></div>}
  <Alt name={s.alternative}/>
  <hr/><h3>下一步核实什么</h3><p>{s.check}</p>
@@ -332,7 +347,7 @@ function WatchDetail({r,d}:{r:Row,d:Desk}){
  <p>有效至 {s.validThrough} · 经营核对 {s.businessDate}</p>
  <p>{s.style}{!!token()&&' · '+(s.researchRank?'行业综合':'跟踪表原')+'排名第 '+(s.researchRank??s.rank)+' 名'}</p>
  <p>观察区间 {s.watch}　{s.distanceText}</p>
- <p>{r.plan?'原首笔模型 · 已持有':s.eligible?'首笔区间':'首笔模型 · 仅研究'} {s.entry}　{s.entryHigh!==null?s.entryDistanceText:''}</p>
+ <p>{r.plan?'原首笔模型 · 已持有':entry?'首笔区间':'首笔模型 · 仅研究'} {s.entry}　{s.entryHigh!==null?s.entryDistanceText:''}</p>
  <p>还需回落按收盘价计算，高于上沿的幅度按上沿计算。</p>
  </details>
  {s.businessEvidence?.startsWith('https://')&&<a className="watch-link" href={s.businessEvidence} target="_blank" rel="noreferrer">查看公司披露<ArrowUpRight size={15}/></a>}
@@ -340,7 +355,7 @@ function WatchDetail({r,d}:{r:Row,d:Desk}){
  {f&&<details><summary>订单、业绩与估值<ChevronRight size={16}/></summary><Evidence f={f}/></details>}
  <Connections r={r} d={d}/>
  <Controls code={r.symbol} tracked held={!!r.plan} canCompare={!!f}/>
- {live&&!r.plan&&<small>{s.eligible?'进入观察区间后，仍需核实业绩、走势和预算。':'仅作研究，不计入首笔到价统计。'}</small>}
+ {live&&!r.plan&&<small>{entry?'进入观察区间后，仍需核实业绩、走势和预算。':'仅作研究，不计入首笔到价统计。'}</small>}
  </div>
 }
 
@@ -353,7 +368,9 @@ function WatchRow({r,grid,star,pinned}:{r:Row,grid:boolean,star:boolean,pinned:b
  <span className="wr-name"><strong>{r.name}</strong>{pinned?<i>顶</i>:star?<Star size={12} fill="currentColor"/>:null}
  <small>{r.symbol}{grid&&' · '+r.industry}</small>{intervalChanged(r)&&<small>区间有调整</small>}</span>
  {!grid&&industry}
- <span className="wr-price">{r.currency==='港元'?'HK$':''}{price(r.close)}<small>{grid?who(r):r.industry}</small></span>
+ <span className="wr-price">{r.currency==='港元'?'HK$':''}{price(r.close)}
+ <time dateTime={r.tradeDate} title={r.tradeDate+' 收盘'}>{r.tradeDate.slice(5).replace('-','/')} {snapshotPrice(r)?'收盘':'旧价'}</time>
+ <small>{grid?who(r):r.industry}</small></span>
  <span className="wr-band">{interval}</span>
  <span className={'wr-gap'+(p||!live||!s.eligible?' muted':'')}>{p?planLabel(r):gapText}<small>{interval}</small></span>
  <span className="wr-plot">{p?<span className="private-note">减仓 / 回补</span>:live?<WatchRange r={r}/>:who(r)}</span>
@@ -510,6 +527,7 @@ function Track({d}:{d:Desk}){
   (q||applied.length||scope)&&allMatches?'当前分类没有匹配项':'没有符合条件的股票'
  return <div className="ds-page watch-center">
  <Head title="机会跟踪" note="A 股与港股　/　机会跟踪" d={d}/>
+ {d.error&&<PriorCloses d={d}/>}
  {all.length>0&&<>
  <nav className="watch-tabs" aria-label="列表范围">
  {Object.entries(tabs).map(([k,v])=>{

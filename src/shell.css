@@ -179,7 +179,7 @@ body .ds-main .ds-evidence, body .ds-main .ds-facts>span,body .ds-main .watch-he
 body .ds-main .ds-tag:is(.soft,.quiet,.jade,.blue) {background:var(--active);color:var(--fg)}
 body .ds-main .price-scale {background:var(--line)}
 body .ds-main .price-scale i,body .ds-main .scale-key span:first-child::before{background:var(--range);opacity:1}
-body .ds-main .price-scale i.entry,body .ds-main .scale-key span:nth-child(2)::before{background:var(--inner);opacity:1}
+body .ds-main .price-scale i.entry,body .ds-main .scale-key span.entry::before{background:var(--inner);opacity:1}
 body .ds-main .price-scale b{background:var(--ink);box-shadow:0 0 0 1px var(--bg)}
 body .ds-main .price-scale b:after{display:none}
 body .ds-main .sheet-top button{color:var(--fg);background:transparent}

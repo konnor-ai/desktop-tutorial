@@ -101,8 +101,8 @@ body :is(.ds-main,.ds-sub,.ds-bar>div,.us-main),body #holdings-map{width:100%;bo
 .scale-key{display:flex;align-items:center;gap:20px;padding:15px 24px;font-size:12px;color:var(--fade);border-top:1px solid var(--edge)}
 .scale-key span{display:inline-flex;align-items:center;gap:6px}
 .scale-key span:before{content:"";background:var(--accent);opacity:.55;width:16px;height:6px;border-radius:3px}
-.scale-key span:nth-child(2):before{opacity:1;background:var(--blue)}
-.scale-key span:nth-child(3):before{opacity:1;width:3px;height:13px;background:var(--ink)}
+.scale-key span.entry:before{opacity:1;background:var(--blue)}
+.scale-key span.close:before{opacity:1;width:3px;height:13px;background:var(--ink)}
 .scale-key small{margin-left:auto}
 .bulletins .ds-mini{grid-template-columns:36px minmax(0,1fr) 16px;min-height:105px;padding:14px 22px;gap:13px}
 .bulletins .ds-mini div:nth-child(2){text-align:left;max-width:none}

@@ -1,6 +1,42 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { watchCoverage } from '../src/watch-coverage.ts'
+import { entryMarker, validWatchRange, watchCoverage } from '../src/watch-coverage.ts'
+
+const study = { eligible: true, permission: '主板', low: 90, high: 110, entryLow: 95, entryHigh: 100 }
+const symbol='600001.SH'
+const marker = changes => entryMarker({ symbol,study: { ...study, ...changes } })
+
+test('main-board entry markers allow the feed’s inclusive bounds', () => {
+  assert.equal(entryMarker({ symbol,study }), true)
+  assert.equal(entryMarker({ symbol:'000001.SZ',study }), true)
+  assert.equal(marker({ entryLow: 90, entryHigh: 110 }), true)
+  assert.equal(marker({ entryLow: 100, entryHigh: 100 }), true)
+})
+
+test('held, reference-only and unconfirmed rows never have an entry marker', () => {
+  assert.equal(entryMarker({}), false)
+  assert.equal(entryMarker({ symbol,study, plan: {} }), false)
+  assert.equal(entryMarker({ symbol,study, plan: { paused: true } }), false)
+  for(const bad of ['','688001.SH','300001.SZ','00001.HK','600001.SZ','515000.SH']) {
+    assert.equal(entryMarker({symbol:bad,study}),false)
+  }
+  for (const eligible of [false, null, undefined, 1, 'true']) assert.equal(marker({ eligible }), false)
+  for (const permission of ['创业板', '科创板', '港股', '', undefined]) assert.equal(marker({ permission }), false)
+  assert.equal(marker({ eligible: false, entryLow: null, entryHigh: null }), false)
+})
+
+test('both intervals must be finite, positive, ordered and nested', () => {
+  for (const field of ['low', 'high', 'entryLow', 'entryHigh']) {
+    for (const value of [undefined, null, NaN, Infinity, -Infinity, 0, -1, String(study[field])]) {
+      assert.equal(marker({ [field]: value }), false, field + ' = ' + value)
+    }
+  }
+  assert.equal(marker({ low: 110, high: 90 }), false)
+  assert.equal(marker({ entryLow: 101, entryHigh: 100 }), false)
+  assert.equal(marker({ entryLow: 89 }), false)
+  assert.equal(marker({ entryHigh: 111 }), false)
+  assert.equal(validWatchRange({ ...study, entryLow: null, entryHigh: null }), true)
+})
 
 const assess = rows => watchCoverage(rows, row => row.reason || '', row => row.hit)
 

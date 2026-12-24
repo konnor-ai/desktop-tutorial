@@ -358,3 +358,17 @@ html.roomy .watch-tile { row-gap:18px; }
   .watch-page .watch-aside,.watch-page .watch-filters { display:none; }
   body .ds-main.watch-page:has(.watch-aside) { padding-right:0!important; }
 }
+
+.wr-price time { display:block; color:var(--dim); font-size:11px; font-weight:400; line-height:17px; margin-top:3px; }
+.prior-closes { margin-top:24px; }
+.prior-closes h2 { font-size:17px; font-weight:600; }
+.prior-closes p { margin-block:6px 16px; font-size:13px; color:var(--dim); }
+.prior-closes table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+.prior-closes :is(th,td) { padding:10px 4px; border-bottom:1px solid var(--line); text-align:right; font-weight:450; white-space:nowrap; }
+.prior-closes th:first-child { text-align:left; white-space:normal; overflow-wrap:anywhere; }
+.prior-closes thead,.prior-closes small { font-size:12px; color:var(--dim); }
+.prior-closes small { display:block; }
+@media(max-width:480px) {
+ .prior-closes table { font-size:12px; }
+ .prior-closes :is(th,td) { padding-inline:2px; }
+}

@@ -1,6 +1,7 @@
 import React from 'react'
 import { Activity, ArrowRight, ChevronRight, X } from 'lucide-react'
 import { type Row, monitor, jump, remaining, snapshotPrice, staleStudy } from './desk-data'
+import { entryMarker, validWatchRange } from './watch-coverage'
 
 export function Lead({
   title,
@@ -67,19 +68,16 @@ export function StyleFlag({value}:{value:string}){
 }
 export function PriceScale({ r,expanded=false }: { r: Row,expanded?:boolean }) {
   const s = r.study
-  if (!s || !snapshotPrice(r) || staleStudy(r)) return null
-  const start = s.entryLow,
-    end = s.entryHigh
-  const lo = Math.min(s.low, start ?? s.low, r.close),
-    hi = Math.max(s.high, end ?? s.high, r.close)
+  if (!s || !snapshotPrice(r) || staleStudy(r) || !validWatchRange(s)) return null
+  const marker = entryMarker(r) ? r.study : null
   // Use the same relative scale around the entry ceiling where possible. Expand to fit outliers.
-  const anchor = end || s.high
-  const floor = Math.min(anchor * 0.785, lo),
-    ceiling = Math.max(anchor * 1.125, hi)
+  const anchor = marker?.entryHigh ?? s.high
+  const floor = Math.min(anchor * 0.785, s.low, r.close),
+    ceiling = Math.max(anchor * 1.125, s.high, r.close)
   if (ceiling <= floor) return null
   const pos = (v: number) => 4 + (92 * (v - floor)) / (ceiling - floor)
   const area = (l: number, h: number) => ({ left: pos(l) + '%', width: pos(h) - pos(l) + '%' })
-  const hint='观察 '+s.watch+'　'+(start!=null&&end!=null?'首笔 '+s.entry+'　':'')+'收盘 '+r.close+' '+r.currency
+  const hint = '观察 ' + s.watch + '　' + (marker ? '首笔 ' + marker.entry + '　' : '') + '收盘 ' + r.close + ' ' + r.currency
   return (<>
     <span
       className="price-scale" title={hint}
@@ -87,18 +85,22 @@ export function PriceScale({ r,expanded=false }: { r: Row,expanded?:boolean }) {
       aria-label={hint}
     >
       <i style={area(s.low, s.high)} />
-      {start != null && end != null && <i className="entry" style={area(start, end)} />}
+      {marker && <i className="entry" style={area(marker.entryLow, marker.entryHigh)} />}
       <b style={{ left: pos(r.close) + '%' }} />
     </span>
-    {expanded&&<span className="scale-values"><span>观察 {s.watch}</span>{start!=null&&end!=null&&<span>首笔 {s.entry}</span>}<span>收盘 {r.close}</span></span>}</>
+    {expanded && <span className="scale-values">
+      <span>观察 {s.watch}</span>
+      {marker && <span>首笔 {marker.entry}</span>}
+      <span>收盘 {r.close}</span>
+    </span>}</>
   )
 }
-export function Legend() {
+export function Legend({ entry }: { entry: boolean }) {
   return (
     <div className="scale-key">
       <span>观察区间</span>
-      <span>首笔区间</span>
-      <span>收盘价</span>
+      {entry && <span className="entry">首笔区间</span>}
+      <span className="close">收盘价</span>
       <small>回落幅度按收盘价计算</small>
     </div>
   )
@@ -147,7 +149,7 @@ export function Proximity({
               <ChevronRight size={15} />
             </a>
           ))}
-          <Legend />
+          <Legend entry={rows.some(r => entryMarker(r) && snapshotPrice(r) && !staleStudy(r))} />
         </>
       ) : (
         <p>{incomplete ? '完整判断需等待数据复核。' : '暂无接近观察区间的主板股。'}</p>

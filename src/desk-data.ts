@@ -1,5 +1,5 @@
 import {matchesTracking,displayResearch,type RankUpdate} from './rank-update'
-import {Calendar,Market,board,phase,trackingPhase,localDay,marketOf,pullback,matching} from './session'
+import {Calendar,Market,board,phase,trackingPhase,localDay,marketOf,pullback,matching,verifiedPrevious,publicCloseRows} from './session'
 export {board,marketOf,matching}
 let calendar:Calendar={A:{},HK:{}}
 let latest:Record<Market,string>={A:'',HK:''}
@@ -9,6 +9,7 @@ import {readOutlook} from './outlook'
 import {matchesPosition,reviewState,type PositionReview} from './position-review'
 import {matchedSnapshot} from './broker-snapshot'
 import {confirmationDay} from './freshness'
+import {entryMarker,validWatchRange} from './watch-coverage'
 
 export type Quote = {planExpiresAt?:string;symbol:string;tradeDate:string;close:number;note:string;name:string;industry:string;currency:string}
 export type Plan = {paused?:boolean;guard?:string;order:number;priority:string;reduce:string;trigger:string;cover:string;t:string;limit:string;cancel:string;business:string;validOn:string}
@@ -74,7 +75,10 @@ export async function studies(){
  const rows:Row[]=data.stocks.map(s=>{
   const c=closes.find(c=>c.symbol===s.symbol)
   if(!s.studyExpiresAt||!c||c.version!==data.version||c.low!==s.low||c.high!==s.high||s.entryLow!==c.entryLow||s.entryHigh!==c.entryHigh||!Number.isFinite(c.close)||!(c.close>0)||!c.tradeDate||!s.watch||!s.entry)throw Error()
-  return {...s,...c,previous:data.previous?.[s.symbol],study:{...s,...c}}
+  if(typeof c.tradeDate!=='string'||!/^\d{4}-\d\d-\d\d$/.test(c.tradeDate))throw Error()
+  const study={...s,...c}
+  if(!validWatchRange(study)||typeof study.eligible!=='boolean'||(study.eligible&&!entryMarker({symbol:s.symbol,study})))throw Error()
+  return {...s,...c,previous:data.previous?.[s.symbol],study}
  })
  return {rows,version:data.version,sessions:data.sessions}
 }
@@ -112,11 +116,13 @@ export async function decrypt(text:string,t:string){
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12))))
 }
 const cache=new Map<string,{raw:string,key:string,value:any}>()
+let cacheEpoch=0
 export async function sealed<T>(name:string,t:string):Promise<T>{
+ const epoch=cacheEpoch
  const raw=(await (await source(name)).text()).trim(),prior=cache.get(name)
  if(prior?.raw===raw&&prior.key===t)return prior.value
  const value=await decrypt(raw,t)
- if(token()===t)cache.set(name,{raw,key:t,value})
+ if(epoch===cacheEpoch&&token()===t)cache.set(name,{raw,key:t,value})
  return value
 }
 export async function getHub(t:string):Promise<Hub>{
@@ -125,40 +131,63 @@ export async function getHub(t:string):Promise<Hub>{
  return {...o,stocks:o.stocks.map(f=>({...f,researchedOn:o.stamp}))}
 }
 type Brief=Pick<Hub['events'][number],'symbol'|'time'|'title'|'id'|'revision'>
-type Snapshot={recent?:Brief[],rows:Row[],version:string,hub?:Hub,message:string,busy:boolean,partial?:boolean,error?:boolean,checked?:number}
+type Snapshot={recent?:Brief[],rows:Row[],version:string,hub?:Hub,message:string,busy:boolean,partial?:boolean,error?:boolean,checked?:number,fallback?:ReturnType<typeof publicCloseRows>}
+let lastPublic:Snapshot['fallback']
 let snapshot:Snapshot={rows:[],version:'',message:'正在核对收盘与区间版本',busy:true}
 const listeners=new Set<()=>void>()
 const notify=(s:Snapshot)=>{snapshot=s;listeners.forEach(f=>f())}
 let inflight:Promise<void>|undefined
 let needHub=false
+let generation=0
+function suspend(message:string,partial=false){
+ calendar={A:{},HK:{}}
+ latest={A:'',HK:''}
+ cacheEpoch++
+ cache.clear()
+ notify({rows:[],version:'',message,busy:false,error:true,partial,fallback:lastPublic})
+}
+function disconnect(){
+ // A response started before the connection dropped cannot restore the desk.
+ generation++
+ inflight=undefined
+ suspend('网络已断开')
+}
 const start=()=> {
  if(inflight)return inflight
+ if(!navigator.onLine){disconnect();return Promise.resolve()}
+ const request=++generation
  notify({...snapshot,busy:true})
  inflight=(async()=>{
  try{
   const {rows,version,sessions}=await studies()
+  if(request!==generation)return
+  const publicPrices=publicCloseRows(rows,sessions)
   const t=token()
   let recent:Brief[]|undefined
-  let message='公开研究',shown=rows,hub:Hub|undefined,partial=false
+  let message='公开研究',shown=rows,hub:Hub|undefined
   if(t){
    const [v,b]=await Promise.allSettled([openPlans(t,version,rows),needHub?getHub(t):Promise.resolve(undefined)])
+   if(request!==generation||token()!==t)return
    if(b.status==='fulfilled'&&b.value&&matchesTracking(b.value,rows,version))hub=b.value
    if(v.status==='fulfilled'){
     shown=v.value.rows;recent=v.value.recent;message='持仓已解锁'+(needHub&&!hub?' · 研究版本待核':'')
-   }else {message=/^[A-Za-z0-9_-]{43}$/.test(t)?'持仓读取失败或版本不符 · 仅展示公开研究':'授权失效，请锁定后重新解锁';partial=true}
+   }else return suspend('持仓文件加载失败或版本不一致',true)
   }
   if(token()===t){
-   shown=displayResearch(shown,hub)
+   shown=displayResearch(shown,hub).map(r=>({...r,previous:verifiedPrevious(r.symbol,r.tradeDate,r.previous,sessions)}))
+   lastPublic=publicPrices
    calendar=sessions
    latest={A:'',HK:''}
    for(const r of shown){
     const m=marketOf(r.symbol)
     if(r.tradeDate>latest[m])latest[m]=r.tradeDate
    }
-   notify({rows:shown,version,recent,hub,message,busy:false,partial,checked:Date.now()})
+   notify({rows:shown,version,recent,hub,message,busy:false,checked:Date.now()})
   }
- }catch{notify({rows:[],version:'',message:'行情加载失败或版本不一致。请重试。',busy:false,error:true})}
- })().finally(()=>{inflight=undefined})
+ }catch{
+  if(request===generation)suspend('收盘数据加载失败或版本不一致')
+ }
+ })().finally(()=>{if(request===generation)inflight=undefined})
  return inflight
 }
 let stop:()=>void
@@ -171,8 +200,9 @@ function subscribe(f:()=>void){
   const poll=window.setInterval(refresh,300000)
   const tick=window.setInterval(()=>notify({...snapshot}),15000)
   window.addEventListener('focus',wake);document.addEventListener('visibilitychange',wake)
-  stop=()=>{clearTimeout(debounce);clearInterval(poll);clearInterval(tick);window.removeEventListener('focus',wake);document.removeEventListener('visibilitychange',wake)}
-  if(!snapshot.checked||Date.now()-snapshot.checked>60000)void start()
+  window.addEventListener('offline',disconnect);window.addEventListener('online',wake)
+  stop=()=>{clearTimeout(debounce);clearInterval(poll);clearInterval(tick);window.removeEventListener('focus',wake);document.removeEventListener('visibilitychange',wake);window.removeEventListener('offline',disconnect);window.removeEventListener('online',wake)}
+  if(!navigator.onLine||!snapshot.checked||Date.now()-snapshot.checked>60000)void start()
  }
  return ()=>{listeners.delete(f);if(!listeners.size)stop()}
 }

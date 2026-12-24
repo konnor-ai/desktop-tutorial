@@ -21,6 +21,26 @@ function previousSession(m:Market,sessions:Calendar,now:Date){
  }
  return ''
 }
+function exchangeDay(m:Market,day:string,sessions:Calendar){
+ if(!/^\d{4}-\d\d-\d\d$/.test(day))return
+ const date=new Date(day+'T00:00:00+08:00'),end=sessions[m]?.[day]
+ if(Number.isFinite(date.getTime())&&localDay(date)===day&&knownClose(end)&&end>0)return date
+}
+// Same-day revisions can change the range, never imply an intervening price move.
+export function verifiedPrevious<T extends {tradeDate:string;close:number}>(
+ symbol:string,day:string,previous:T|undefined,sessions:Calendar
+):T|undefined{
+ if(!previous||!Number.isFinite(previous.close)||previous.close<=0||!previous.tradeDate)return
+ const market=marketOf(symbol),date=exchangeDay(market,day,sessions)
+ if(date&&(previous.tradeDate===day||previous.tradeDate===previousSession(market,sessions,date)))return previous
+}
+type CloseRecord={symbol:string;name:string;currency:string;tradeDate:string;close:number}
+// Project from the public feed before combining it with any private positions.
+export function publicCloseRows(rows:(CloseRecord & {note?:string})[],sessions:Calendar):CloseRecord[]{
+ return rows.filter(r=>(!r.note||r.note==='休市')&&Number.isFinite(r.close)&&r.close>0&&
+   r.currency===(marketOf(r.symbol)==='A'?'人民币':'港元')&&exchangeDay(marketOf(r.symbol),r.tradeDate,sessions))
+  .map(({symbol,name,currency,tradeDate,close})=>({symbol,name,currency,tradeDate,close}))
+}
 export function phase(m:Market,sessions:Calendar,now=new Date()){
  const d=localDay(now),time=minutesInChina(now)
  const close=sessions[m]?.[d]

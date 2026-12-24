@@ -1,8 +1,8 @@
-import { U as e, V as t, X as n, Y as r, _ as i, ft as a, h as o, mt as s, n as c, p as l, r as u, s as d, w as f } from "./preferences-D_4EUIQN.js";
-import { t as p } from "./refresh-cw-p0rh6Xa8.js";
-import { t as m } from "./nav-BA-rlC02.js";
+import { $ as e, K as t, Q as n, V as r, _ as i, _t as a, h as o, ht as s, n as c, p as l, r as u, s as d, w as f } from "./preferences-Cga1MnI9.js";
+import { t as p } from "./refresh-cw-OFihpBw-.js";
+import { t as m } from "./nav-CaB5KHxc.js";
 // src/review.tsx
-var h = /* @__PURE__ */ s(a()), g = c(), _ = (e) => e.reduce((e, t) => e + t.value, 0), v = (e) => e.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
+var h = /* @__PURE__ */ a(s()), g = c(), _ = (e) => e.reduce((e, t) => e + t.value, 0), v = (e) => e.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
 function y({ rows: e, title: t, unit: n, note: r }) {
 	let i = e.filter((e) => Number.isFinite(e.value) && e.value !== 0), a = _(i), o = [...new Set(i.map((e) => e.group))];
 	return /* @__PURE__ */ (0, g.jsxs)("section", {
@@ -150,23 +150,23 @@ function b({ rows: a, hub: s, version: c, message: _ }) {
 	}, [s]);
 	let [b, x] = h.useState(""), [S, C] = h.useState(), [w, T] = h.useState();
 	h.useEffect(() => {
-		let e = t();
+		let e = r();
 		if (!e || !c) return;
-		let n = !0, r = async (e) => {
+		let t = !0, n = async (e) => {
 			let t = await fetch(f + e, { cache: "no-store" });
 			if (!t.ok) throw Error();
 			return t.text();
 		};
-		return r("h/").then((t) => d(t.match(/id="mobile-ciphertext"[^>]*>([^<]+)/)?.[1] || "", e)).then((e) => {
-			n && C(e);
+		return n("h/").then((t) => d(t.match(/id="mobile-ciphertext"[^>]*>([^<]+)/)?.[1] || "", e)).then((e) => {
+			t && C(e);
 		}).catch(() => {
-			n && C(null);
-		}), r("us/portfolio.enc").then((t) => d(t, e)).then((e) => {
-			n && T(e);
+			t && C(null);
+		}), n("us/portfolio.enc").then((t) => d(t, e)).then((e) => {
+			t && T(e);
 		}).catch(() => {
-			n && T(null);
+			t && T(null);
 		}), () => {
-			n = !1;
+			t = !1;
 		};
 	}, [c]);
 	let E = /* @__PURE__ */ (0, g.jsxs)("div", {
@@ -176,7 +176,7 @@ function b({ rows: a, hub: s, version: c, message: _ }) {
 			children: /* @__PURE__ */ (0, g.jsx)(m, {})
 		})]
 	});
-	if (!t()) return null;
+	if (!r()) return null;
 	if (!s) return /* @__PURE__ */ (0, g.jsxs)(g.Fragment, { children: [E, /* @__PURE__ */ (0, g.jsxs)("section", {
 		className: "ds-panel unlock review-access",
 		children: [
@@ -196,7 +196,7 @@ function b({ rows: a, hub: s, version: c, message: _ }) {
 			})
 		]
 	})] });
-	let D = s.status, O = S ? [...S.stocks, ...S.etfs] : [], k = a.filter((e) => e.plan), A = k.filter((e) => !e.symbol.endsWith("HK") && (!S || S.snapshotDate !== e.tradeDate || !O.some((t) => t.symbol === e.symbol && t.price === e.close))), j = e(S?.holdingsConfirmedAt), M = r(S, j), N = n(j, e(S?.snapshotDate), M), P = N === "unavailable" ? [] : O.filter((e) => Number.isFinite(e.shares)).map((e) => {
+	let D = s.status, O = S ? [...S.stocks, ...S.etfs] : [], k = a.filter((e) => e.plan), A = k.filter((e) => !e.symbol.endsWith("HK") && (!S || S.snapshotDate !== e.tradeDate || !O.some((t) => t.symbol === e.symbol && t.price === e.close))), j = t(S?.holdingsConfirmedAt), M = n(S, j), N = e(j, t(S?.snapshotDate), M), P = N === "unavailable" ? [] : O.filter((e) => Number.isFinite(e.shares)).map((e) => {
 		let t = N === "broker" ? M?.rows.find((t) => t.symbol === e.symbol) : null;
 		return {
 			symbol: e.symbol,

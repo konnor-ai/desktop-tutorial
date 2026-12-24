@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {board, phase, trackingPhase, pullback, matching, alternatives} from '../src/session.ts'
+import {board, phase, trackingPhase, pullback, matching, alternatives, verifiedPrevious, publicCloseRows} from '../src/session.ts'
 
 const cal={A:{'2026-12-23':900,'2026-12-24':900,'2026-12-25':900},
            HK:{'2026-12-23':960,'2026-12-24':720,'2026-12-25':0}}
@@ -94,4 +94,38 @@ test('weekends, exchange-specific holidays and Hong Kong half days use the last 
   assert.equal(trackingPhase('A',hkHoliday,prior,china('15T16:00')).pending,false)
   assert.equal(trackingPhase('HK',cal,'2026-12-23',china('24T11:59')).pending,false)
   assert.equal(trackingPhase('HK',cal,'2026-12-23',china('24T12:00')).pending,true)
+})
+
+import {closeChange} from '../src/close-change.ts'
+
+test('date gaps cannot be described as a return to a range, including when the calendar has a hole',()=>{
+ const symbol='000001.SZ',tradeDate='2026-12-24',study={low:90,high:100}
+ const previous={tradeDate:'2026-12-22',close:110,...study}
+ const loaded=(prev,days)=>({symbol,tradeDate,close:99,study,previous:verifiedPrevious(symbol,tradeDate,prev,days)})
+ const open={...cal,A:{...cal.A,'2026-12-22':900}}
+ assert.equal(closeChange(loaded(previous,open),true,true),'暂无可比的上次收盘。')
+ assert.equal(loaded(previous,{...cal,A:{[tradeDate]:900}}).previous,undefined)
+ assert.match(closeChange(loaded({...previous,tradeDate:'2026-12-23'},open),true,true),/已回到区间/)
+ assert.match(closeChange(loaded({...previous,tradeDate,low:89},open),true,true),/同一交易日.*观察区间由/)
+ assert.doesNotMatch(closeChange(loaded({...previous,tradeDate},open),true,true),/已回到区间/)
+ for(const day of ['','2026-12-25','2026-02-30','n/a'])assert.equal(loaded({...previous,tradeDate:day},open).previous,undefined)
+ assert.equal(loaded({...previous,tradeDate:'2026-12-23',close:0},open).previous,undefined)
+})
+test('cross-market comparisons respect a half day and confirmed closures',()=>{
+ const hk='00999.HK',a='600001.SH',prev={tradeDate:'2026-12-24',close:99}
+ const days=Object.fromEntries(['A','HK'].map(m=>[m,{...cal[m],'2026-12-26':0,'2026-12-27':0,'2026-12-28':900}]))
+ assert.equal(verifiedPrevious(hk,'2026-12-28',prev,days),prev)
+ assert.equal(verifiedPrevious(a,'2026-12-28',prev,days),undefined)
+ assert.equal(verifiedPrevious(hk,'2026-12-25',prev,days),undefined)
+ assert.equal(verifiedPrevious(hk,'2026-12-28',prev,cal),undefined)
+})
+test('fallback retains only five fields from a dated public quote with valid currency and market day',()=>{
+ const base={symbol:'000001.SZ',name:'样本',currency:'人民币',tradeDate:'2026-12-24',close:10}
+ const hk={...base,symbol:'00999.HK',currency:'港元'}
+ const raw=[{...base,study:{},previous:{},note:'',plan:{},positionReview:{},other:'not for display'},
+  {...hk,note:'休市'}, {...base,note:'待核'}, {...base,close:Infinity}, {...base,close:0}, {...base,currency:'港元'},
+  {...hk,tradeDate:'2026-12-25'}, {...base,tradeDate:'2026-12-28'}]
+ const rows=publicCloseRows(raw,cal)
+ raw[0].close=2
+ assert.deepEqual(rows,[base,hk])
 })
