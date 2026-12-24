@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-24",
   "validThrough": "2026-12-25",
   "rankingDate": "2026-12-09",
-  "summary": "本周财报摘录涵盖存储、云服务、光通信与软件。美光科技披露了长期合约的收入确认进度，甲骨文披露了扩建期间的现金流。",
-  "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
-  "sourceLabel": "美光科技季报",
+  "summary": "中际旭创（300308.SZ）披露 12 月 23 日 A 股回购情况。下方保留美光科技（MU.US）、甲骨文（ORCL.US）和 Adobe（ADBE.US）已披露的财务数据。",
+  "source": "https://static.cninfo.com.cn/finalpage/2026-12-24/1225740694.PDF#page=4",
+  "sourceLabel": "中际旭创（300308.SZ）翌日披露报表",
   "scenarios": [
     {
       "title": "美光科技（MU.US）预计约四分之一将在一年内确认",
@@ -34,6 +34,14 @@
     }
   ],
   "changes": [
+    {
+      "date": "2026-12-24",
+      "validThrough": "2026-12-25",
+      "label": "翌日披露报表 · 第 4 页",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-12-24/1225740694.PDF#page=4",
+      "title": "中际旭创（300308.SZ）回购 132,700 股 A 股",
+      "detail": "公司于 12 月 23 日在深圳证券交易所回购，支付总额为人民币 49,998,873.15 元。回购股份拟全部用作库存股。"
+    },
     {
       "title": "存储 · 美光科技（MU.US）",
       "detail": "2027 财年第一季度收入 636.13 亿美元，经营现金净流入 482.48 亿美元，上一财年同期经营现金净流入 84.11 亿美元。",
