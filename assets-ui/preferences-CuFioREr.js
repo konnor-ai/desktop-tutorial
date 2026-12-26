@@ -1027,7 +1027,7 @@ function gt(e, t = !1) {
 	let r = (e) => e.slice(0, 19).replace("T", " ");
 	return n + " · " + ft.get(e.stage) + " · 证据 " + r(e.evidence_at) + " 北京时间" + (t ? " · 入档 " + r(e.recorded_at) + " 北京时间" : "");
 }
-var _t = (e) => e.id + "~" + e.revision, vt = (e, t) => e + "?view=review#event=" + encodeURIComponent(_t(t));
+var _t = (e) => e.id + "~" + e.revision, vt = (e, t) => e + "?view=review&ui=events-v2#event=" + encodeURIComponent(_t(t));
 function yt(e, t) {
 	if (!Array.isArray(t) || t.some((e) => !e) || new Set(t.map((e) => e.id)).size !== t.length || !e || !Array.isArray(e) || e.some((e) => !e)) return !1;
 	let n = [

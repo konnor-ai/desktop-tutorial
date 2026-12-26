@@ -1,4 +1,4 @@
-import { bt as e } from "./preferences-CgvvkZe0.js";
+import { bt as e } from "./preferences-CuFioREr.js";
 // node_modules/lucide-react/dist/esm/icons/chevron-up.mjs
 var t = {
 	name: "chevron-up",

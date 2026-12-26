@@ -36,7 +36,9 @@ export function eventLabel(e:EventBrief,detail=false){
     (detail?' · 入档 '+show(e.recorded_at!)+' 北京时间':'')
 }
 export const anchor=(e:EventBrief)=>e.id+'~'+e.revision
-export const eventHref=(base:string,e:EventBrief)=>base+'?view=review#event='+encodeURIComponent(anchor(e))
+// A fragment alone can reuse cached HTML from before revision-aware navigation.
+// Keep the UI marker public and all event details in the browser fragment.
+export const eventHref=(base:string,e:EventBrief)=>base+'?view=review&ui=events-v2#event='+encodeURIComponent(anchor(e))
 export function sameEvents(recent:EventBrief[]|undefined,events:EventBrief[]){
   if(!Array.isArray(events)||events.some(e=>!e))return false
   // This view includes exactly one latest revision per event. An ambiguous

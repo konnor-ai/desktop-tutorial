@@ -15,7 +15,7 @@ const ack = {kind:'已核实送达', event_id:e.id, symbol:e.symbol, event_revis
 
 test('link to one revision and derive disclosure only from verified fields', () => {
   assert.ok(safeEvent(e))
-  assert.equal(eventHref('/demo/',e),'/demo/?view=review#event=EV-888888-R2~9')
+  assert.equal(eventHref('/demo/',e),'/demo/?view=review&ui=events-v2#event=EV-888888-R2~9')
   assert.ok(eventLabel(e,true).includes('尾盘观察'))
   assert.equal(disclosure(e),'https://www.sse.com.cn/disclosure/fund/announcement/c/new/2025-01-06/888888_20250106_DEMO.pdf#page=1')
   for(const bad of [{...e,revision:10},{...e,event_binding:''},fixture({notice_key:'888888_20250107_DEMO'}),

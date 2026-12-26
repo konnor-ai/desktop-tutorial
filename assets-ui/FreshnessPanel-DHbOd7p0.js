@@ -1,4 +1,4 @@
-import { $ as e, Ct as t, D as n, Q as r, bt as i, ct as a, dt as o, et as s, j as c, n as l, nt as u, o as d, pt as f, q as p, rt as m, s as h, t as g, tt as _, u as v, vt as y, w as b, xt as x } from "./preferences-CgvvkZe0.js";
+import { $ as e, Ct as t, D as n, Q as r, bt as i, ct as a, dt as o, et as s, j as c, n as l, nt as u, o as d, pt as f, q as p, rt as m, s as h, t as g, tt as _, u as v, vt as y, w as b, xt as x } from "./preferences-CuFioREr.js";
 // node_modules/lucide-react/dist/esm/icons/calendar-clock.mjs
 var S = {
 	name: "calendar-clock",
