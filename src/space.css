@@ -18,7 +18,7 @@ body[data-page] .os-dialog .space-field input:is([type=password],[type=text]) {h
 .night .space-controls>.os-item:last-child {color:#ff9696}
 @media(max-width:430px){
  .os-rail .os-actions .os-lock span{display:none}
- .os-rail .os-actions .os-lock {width:38px;height:40px;justify-content:center}
+ .os-rail .os-actions .os-lock {width:44px;height:44px;justify-content:center}
  .os-rail .os-actions .os-lock svg {width:19px;height:19px}
  .os-dialog>div {padding:20px}
 }

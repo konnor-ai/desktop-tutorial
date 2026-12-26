@@ -3,7 +3,7 @@ import {matchesPosition,reviewState} from './position-review'
 import {ReviewNote,reviewModes} from './ReviewNote'
 import {confirmationDay} from './freshness'
 import {Finder} from './finder'
-import {useChoice} from './preferences'
+import {useChoice,useDensity,densities} from './preferences'
 import React from 'react'
 import {createPortal} from 'react-dom'
 import {House,ChartNoAxesCombined,Wallet,BookOpen,ScanLine,History,LockKeyhole,Moon,Sun,LockKeyholeOpen,EyeOff,Eye,PanelLeft,Settings2,X,Star,Ellipsis,ChevronDown,ArrowUpRight} from 'lucide-react'
@@ -50,13 +50,13 @@ function Appearance({close}:{close:()=>void}){
  const [plain,togglePlain]=useChoice('plain')
  const [night,toggleNight]=useChoice('night')
  const [mono,toggleMono]=useChoice('mono')
- const [roomy,toggleRoomy]=useChoice('roomy')
- const [draft,set]=React.useState({plain,night,mono,roomy})
+ const [density,setDensity]=useDensity()
+ const [draft,set]=React.useState({plain,night,mono,density})
  function save(){
   if(draft.plain!==plain)togglePlain()
   if(draft.night!==night)toggleNight()
   if(draft.mono!==mono)toggleMono()
-  if(draft.roomy!==roomy)toggleRoomy()
+  if(draft.density!==density)setDensity(draft.density)
   close()
  }
  return <Popup label="显示设置" close={close}>
@@ -66,15 +66,28 @@ function Appearance({close}:{close:()=>void}){
     <span className="os-sample"/><span>{t}<input type="radio" name="wash" checked={draft.plain===!!i} onChange={()=>set({...draft,plain:!!i})}/></span>
    </label>)}
   </fieldset>
-  <label className="os-form">外观<select value={draft.night?'dark':'light'} onChange={e=>set({...draft,night:e.target.value==='dark'})}>
-   <option value="light">浅色</option><option value="dark">深色</option>
-  </select></label>
-  <label className="os-form">品牌配色<select value={draft.mono?'mono':'lime'} onChange={e=>set({...draft,mono:e.target.value==='mono'})}>
-   <option value="lime">Higgsfield 荧光黄绿</option><option value="mono">OpenAI 黑白灰</option>
-  </select></label>
-  <label className="os-form">列表密度<select value={draft.roomy?'roomy':'compact'} onChange={e=>set({...draft,roomy:e.target.value==='roomy'})}>
-   <option value="compact">紧凑</option><option value="roomy">标准</option>
-  </select></label>
+  <fieldset className="os-options">
+   <legend>外观</legend>
+   {['浅色','深色'].map((t,i)=><label key={t}>
+    <input type="radio" name="appearance" checked={draft.night===!!i} onChange={()=>set({...draft,night:!!i})}/>
+    {i?<Moon/>:<Sun/>}{t}
+   </label>)}
+  </fieldset>
+  <fieldset className="os-options">
+   <legend>品牌配色</legend>
+   {['荧光黄绿','黑白灰'].map((t,i)=><label key={t} title={i?'OpenAI 黑白灰':'Higgsfield 荧光黄绿'}>
+    <input type="radio" name="palette" checked={draft.mono===!!i} onChange={()=>set({...draft,mono:!!i})}/>
+    <i className={i?'os-neutral':'os-lime'}/>{t}
+   </label>)}
+  </fieldset>
+  <fieldset className="os-options">
+   <legend>列表密度</legend>
+   {(Object.keys(densities) as (keyof typeof densities)[]).map(v=><label key={v}>
+    <input type="radio" name="density" checked={draft.density===v} onChange={()=>set({...draft,density:v})}/>
+    {densities[v]}
+   </label>)}
+  </fieldset>
+  <p className="os-hint">切换栏目时保留密度，刷新后恢复标准。</p>
   <button className="os-apply" type="button" onClick={save}>应用</button>
  </Popup>
 }
@@ -96,7 +109,7 @@ function MarketMenu({id}:{id:'hold'|'sector'}){
  const hold=id==='hold',title=hold?'持仓':'行业'
  const [expanded,set]=React.useState(false)
  return <>
-  <div className="os-group"><PageLink id={id}/><button className="os-icon" aria-label={title+'市场'} aria-expanded={expanded} onClick={()=>set(!expanded)}><ChevronDown/></button></div>
+  <div className="os-group"><PageLink id={id}/><button className="os-icon" aria-label={title+'市场'} title={expanded?'收起市场':'展开市场'} aria-expanded={expanded} onClick={()=>set(!expanded)}><ChevronDown/></button></div>
   {expanded&&<div className="os-children">
    <a href={sections[id][2]}>A 股{title}</a>
    <a href={root+'us/'+(hold?'holdings/':'')}>美股{title}</a>
@@ -204,13 +217,16 @@ export function HeldSummary(){
  const modes=reviewModes
  return <section className="ds-held">
  <div className="ds-title"><h2>持仓复核</h2><a href={monitor+'?scope=held'}>全部计划 ↗</a></div>
- <p className={mismatch||status?.state!=='success'?'ds-alert':'ds-note'}>持仓确认 {confirmed||'待核'} {broker?.time}　收盘行情 {t.snapshotDate}　研究 {t.researchDate}。{mismatch?'跟踪页与持仓页日期或价格不同，先核对再操作。':status?.state!=='success'&&status?.reason}{!rows.length&&!d.busy?'跟踪计划未加载。':''}</p>
+ <p className={'holding-stamps '+(mismatch||status?.state!=='success'?'ds-alert':'ds-note')}>持仓确认 {confirmed||'待核'} {broker?.time}　收盘行情 {t.snapshotDate}　研究 {t.researchDate}。{mismatch?'跟踪页与持仓页日期或价格不同，先核对再操作。':status?.state!=='success'&&status?.reason}{!rows.length&&!d.busy?'跟踪计划未加载。':''}</p>
  {broker&&<div className="ds-facts broker-totals is-personal" aria-label="普通账户截图汇总">
- <span>普通账户 · {broker.date} {broker.time} 盘中截图</span><span>{broker.rows.length} 项市值 <b>{amount(broker.value)} 元</b></span><span>持仓盈亏 {amount(broker.pnl)} 元</span><span>截图当日盈亏 {amount(broker.dayPnl)} 元（{broker.dayPct.toFixed(2)}%）</span>
+ <small>普通账户 · {broker.date} {broker.time} 盘中截图</small>
+ <span>{broker.rows.length} 项市值 <b>{amount(broker.value)} 元</b></span>
+ <span>持仓盈亏 <b>{amount(broker.pnl)} 元</b></span>
+ <span>截图当日盈亏 <b>{amount(broker.dayPnl)} 元（{broker.dayPct.toFixed(2)}%）</b></span>
  </div>}
  {broker&&confirmed>t.snapshotDate?<p className="ds-note">持仓比收盘行情新。行情和 K 线仍按上次收盘显示。</p>
  :confirmed!==t.snapshotDate&&<aside className="freshness"><b>持仓与行情日期不同</b> 仓位按 {confirmed||'未确认'} 的记录。请先核对此后成交和可用数量。{t.researchDate<t.snapshotDate?'研究日期也早于行情，排名仅供参考。':''}</aside>}
- {plan&&<><div className="ds-tabs"><button aria-pressed={!mode} onClick={()=>switchAction('')}>全部持仓</button>{(Object.keys(modes) as (keyof typeof modes)[]).map(k=><button key={k} disabled={!ready&&!review} aria-pressed={mode===k} onClick={()=>switchAction(k)}>{modes[k]}</button>)}</div>
+ {plan&&<><div className="ds-tabs" role="group" aria-label="持仓复核类别"><button aria-pressed={!mode} onClick={()=>switchAction('')}>全部持仓</button>{(Object.keys(modes) as (keyof typeof modes)[]).map(k=><button key={k} disabled={!ready&&!review} aria-pressed={mode===k} onClick={()=>switchAction(k)}>{modes[k]}</button>)}</div>
  <div className="hold-layout"><section className="ds-panel"><h3>复核顺序</h3>
  <div className="ds-themes held-picks">{rows.map(r=><a key={r.symbol} href={jump(r.symbol)} aria-current={focus===r?'true':undefined} onClick={e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return

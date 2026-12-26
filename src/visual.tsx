@@ -42,23 +42,19 @@ export function Pool({ counts, total, coverage }: { counts: number[]; total: num
         <h2>主板观察池</h2>
         {coverage && <small>{coverage}</small>}
       </div>
-      <div className="pool-total">
-        已核 <b>{used}</b> 只 {used < total && <small> · 待复核 {total - used} 只</small>}
+      <div className="pool-count">
+        <span>已核 <b>{used}</b> 只</span>
+        {used < total && <span>待复核 <b>{total - used}</b> 只</span>}
       </div>
-      <div className="segments" aria-hidden="true">
-        {counts.map((n, i) =>
-          Array.from({ length: n }, (_, j) => <i key={i + '-' + j} className={'c' + i} />),
-        )}
-      </div>
-      <div className="pool-keys">
-        {groups.map((s, i) => (
-          <span key={s}>
-            <i className={'c' + i} />
-            {s}
+      <ul className="pool-chart" aria-label="已核主板股票分布，单位只">
+        {groups.map((label, i) => (
+          <li key={label}>
+            {label}
+            <span aria-hidden="true"><i style={{width: (used ? counts[i]/used*100 : 0)+'%'}}/></span>
             <b>{used ? counts[i] : '—'}</b>
-          </span>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   )
 }

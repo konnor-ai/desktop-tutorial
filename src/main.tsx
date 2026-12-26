@@ -14,6 +14,26 @@ import './overview.css'
 import './markets.css'
 import './watch.css'
 import './space.css'
+import './design.css'
+
+// Button groups retain their native Tab, Space and Enter behavior. Left/right
+// moves focus only, so browsing controls never changes the current filters.
+function moveInGroup(event: KeyboardEvent) {
+ const {key, target} = event
+ if (!(target instanceof HTMLButtonElement) || event.defaultPrevented || event.isComposing ||
+     event.altKey || event.metaKey || event.ctrlKey || event.shiftKey ||
+     !['ArrowLeft','ArrowRight','Home','End'].includes(key)) return
+ const group = target.parentElement
+ if (!group?.matches('.watch-tabs,.watch-switch,.ds-tabs,.rank-switch,.outlook-switch,.scope-tabs,.daily-nav,.trade-ranges,.event-index')) return
+ const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>(':scope > button:enabled'))
+   .filter(b => b.getClientRects().length && !b.classList.contains('rank-reset'))
+ const i = buttons.indexOf(target)
+ if (i < 0 || buttons.length < 2) return
+ const dest = key==='Home'?0:key==='End'?buttons.length-1:(i+(key==='ArrowRight'?1:-1)+buttons.length)%buttons.length
+ event.preventDefault()
+ buttons[dest].focus()
+}
+document.addEventListener('keydown',moveInGroup)
 
 function retry(target:HTMLElement){
  const button=document.createElement('button')

@@ -10,6 +10,8 @@ export function followTheme(chart: IChartApi) {
       layout: {
         background: { type: ColorType.Solid, color: color('--bg') },
         textColor: color('--dim'),
+        fontFamily: style.fontFamily,
+        fontSize: 12,
       },
       grid: { horzLines: { color: line }, vertLines: { color: line } },
     })

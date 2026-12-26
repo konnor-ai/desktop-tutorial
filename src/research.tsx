@@ -132,7 +132,8 @@ function useRankFilters<T extends FilterFirm>(items:T[],guest:boolean){
  const filters=<>
  <div className="industry-pick">
  <Select name="行业" v={sector} change={sect} options={opts('全部行业',items.map(x=>x.industry))}/>
- <div className="ds-tabs" role="group" aria-label="按行业筛选">{unique(items.map(x=>x.industry)).map(x=>
+ <div className="ds-tabs" role="group" aria-label="按行业筛选">
+ <button type="button" aria-pressed={!sector} onClick={()=>sect('')}>全部行业</button>{unique(items.map(x=>x.industry)).map(x=>
  <button key={x} type="button" aria-pressed={sector===x} onClick={()=>sect(sector===x?'':x)}>{x}</button>)}</div>
  <button type="button" className="only-main" aria-pressed={perm==='主板'} onClick={()=>setP(perm==='主板'?'':'主板')}><i aria-hidden="true"/>仅主板</button>
  </div>
@@ -148,10 +149,10 @@ function useRankFilters<T extends FilterFirm>(items:T[],guest:boolean){
  <label className="pending"><input type="checkbox" checked={!!pending} onChange={e=>{setPending(e.target.checked?'1':'');setS('')}}/>仅看业绩待验证</label>
  </div>
  <div className="rank-switch" role="group" aria-label="排名视图">
- {(['rank','value'] as const).map(view=><button key={view} aria-pressed={value===view} onClick={()=>setValue(view)}>{view==='rank'?(guest?'独立研究':'四榜'):'估值与风格'}{value===view&&<span>{choices.length} 家</span>}</button>)}
+ {(['rank','value'] as const).map(view=><button key={view} aria-pressed={value===view} onClick={()=>setValue(view)}>{view==='rank'?(guest?'独立研究':'四榜'):'估值与风格'}{value===view&&<span aria-live="polite">{choices.length} 家</span>}</button>)}
  <button className="rank-reset" onClick={reset}>{deep?'返回研究榜':'重置'}</button></div>
  {(style||perm||pending||q)&&<small className="rank-applied">{[q,style,perm==='主板'?'仅主板 · 保留原名次':perm,pending?'业绩待验证':''].filter(Boolean).join(' · ')}</small>}
- {!choices.length&&<p>未找到匹配公司，请重置筛选。</p>}
+ {!choices.length&&<div className="rank-empty"><span role="status">没有符合这些条件的公司</span><button type="button" onClick={reset}>清空筛选</button></div>}
  </>
  return {choices,sort,perm,value,filters}
 }

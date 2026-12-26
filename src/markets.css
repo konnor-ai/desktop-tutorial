@@ -1,8 +1,8 @@
 /* The A-share snapshot has its own inline stylesheet. Keep the shared shell
    and access screen independent of the report's layout and visibility rules. */
 body:is([data-page=hold], [data-page=sector]) {
-  --market-row: 46px;
-  --market-gap: 20px;
+  --market-row: var(--kd-row);
+  --market-gap: var(--kd-pad);
   --market-inset: clamp(12px, 1.35vw, 20px);
 }
 html.roomy body:is([data-page=hold], [data-page=sector]) {

@@ -14,7 +14,7 @@ import {token,current,planReady,snapshotPrice,marketOf,board,trackingStatus,rema
 import React from 'react'
 import {reviewStatus} from './outlook'
 import {pullback} from './session'
-import {RefreshCw,ChevronRight,ArrowUpRight,Table2,LayoutGrid,ArrowRight,FileText,Clock3,ChevronDown,ChevronUp,Search,ListFilter,Star,ArrowUpDown,X,ScanSearch} from 'lucide-react'
+import {CircleAlert,RefreshCw,ChevronRight,ArrowUpRight,Table2,LayoutGrid,ArrowRight,FileText,Clock3,ChevronDown,ChevronUp,Search,ListFilter,Star,ArrowUpDown,X,ScanSearch} from 'lucide-react'
 import {Row,Firm,root,args,modes,day,stalePlan,staleStudy,monitor,jump,gap,label,inside,enabled,waiting,inDate,planHint,prefKey,usePref,useDesk,useOutlook} from './desk-data'
 const Research=React.lazy(()=>import('./research'))
 const Review=React.lazy(()=>import('./review').then(m=>({default:m.Review})))
@@ -116,12 +116,40 @@ export function Head({title,note,d}:{title:string;note:string;d:Desk}){
   {pending.length<markets.length&&!trading?closed:'当前'}仍按 {snapshotDay} 收盘价筛选。
  </div>:trading&&<div className="session-note">{trading}交易中，页面显示上次收盘数据。{!locked&&'盘中触发请看提醒。'}</div>}
  {d.error?<div className="ds-alert" role="alert">{d.message}，已暂停到价判断。<button onClick={d.refresh} disabled={d.busy}>{d.busy?'核对中':'重试'}</button></div>:null}
- {(suspended.length>0||missing.length>0||shut.length>0||d.partial&&!d.error)&&<div className="ds-alert" role="status">
- 全部跟踪中，{expired?'全部研究区间已到期或暂停，等待复核。':suspended.length>0?suspended.length+' 只研究区间已停用。':''}
- {missing.length>0&&missing.length+' 只收盘或交易日待核。'}{shut.length>0&&shut.length+' 只休市，保留上次收盘。'}{d.partial&&'持仓未核实。'}仅统计可核实项目。</div>}
+ {(suspended.length>0||missing.length>0||shut.length>0||d.partial&&!d.error)&&
+  <CoverageNotice {...{suspended,missing,shut,expired}} partial={!!d.partial}/>}
  </>
 }
 
+// Explain the existing counts without turning an unavailable quote into a signal.
+// A row can be both on holiday and outside the validity period. Show it once.
+function CoverageNotice({suspended,missing,shut,expired,partial}:ReturnType<typeof summary>&{partial:boolean}){
+ const rows=Array.from(new Set([...suspended,...missing,...shut]))
+ const message=<span role="status">
+  <span className="status-scope">全部跟踪中，</span>{expired?'全部研究区间已到期或暂停，等待复核。':suspended.length>0?suspended.length+' 只研究区间已停用。':''}
+  {missing.length>0&&missing.length+' 只收盘或交易日待核。'}
+  {shut.length>0&&<span className="status-holiday">{shut.length} 只休市，保留上次收盘。</span>}{partial&&'持仓未核实。'}仅统计可核实项目。
+ </span>
+ if(!rows.length)return <div className="ds-alert">{message}</div>
+ return <details className="status-breakdown">
+  <summary><CircleAlert aria-hidden="true" size={17}/>{message}
+   <span className="status-action"><span>查看明细</span><span>收起明细</span><ChevronDown aria-hidden="true" size={16}/></span>
+  </summary>
+  <ul aria-label="全部跟踪中需复核的项目">{rows.map(r=>{
+   const notes=[
+    suspended.includes(r)&&(r.study?.paused?'区间暂停':'区间已到期或有效期待核'),
+    missing.includes(r)&&'收盘或交易日待核',
+    shut.includes(r)&&'休市 · 保留上次收盘',
+   ].filter(Boolean)
+   return <li key={r.symbol}><a href={jump(r.symbol)}>
+    <span>{r.name} <small>{r.symbol}</small></span>
+    <span>{notes.join(' · ')}
+     {token()&&suspended.includes(r)&&r.study?.review&&<small>{r.study.review}</small>}
+    </span><ChevronRight size={16} aria-hidden="true"/>
+   </a></li>
+  })}</ul>
+ </details>
+}
 function Gauge({row:r}:{row:Row}){
  const s=r.study
  if(!s||!validWatchRange(s)||staleStudy(r)||!snapshotPrice(r))return null
@@ -239,12 +267,12 @@ function Snapshot({d}:{d:Desk}){
   verified||incomplete?[monitor+'?scope=first',verified?'查看首笔条件':'查看复核原因']:unlocked&&held.length?[root+'h/','查看持仓']:[monitor+'?scope=all','查看全部跟踪']
  const note=d.partial?'持仓未核实，暂时无法排除已持有的股票。':unlocked&&held.length?(active.length?'盘中条件和送达状态请查看实际提醒。':'当前为收盘复核。'):''
  const news=unlocked&&d.recent?.filter(safeEvent)||[]
- const emphasis=incomplete?first.summary:risks.length?'低于下沿需先排查风险':verified?'先核订单兑现和止跌条件':justWatching||nearby?'仅观察 '+justWatching+' 只　接近观察 '+nearby+' 只':'暂无接近观察位的主板候选'
+ const emphasis=risks.length?'低于下沿需先排查风险':verified?'先核订单兑现和止跌条件':incomplete?'部分区间或行情待复核':justWatching||nearby?'仅观察 '+justWatching+' 只　接近观察 '+nearby+' 只':'暂无接近观察位的主板候选'
  return <><Head d={d} title="今日关注" note="投资观察　/　收盘速览"/>
  {d.error?<PriorCloses d={d}/>:<FreshnessPanel d={d} outlook={out}/>}
  {!!d.rows.length&&<>
  <div className="day-grid">
- <Lead title={title} emphasis={emphasis} note={note+'收盘到价仍需核实。'} link={link} retry={d.refresh} action={action}/>
+ <Lead title={title} emphasis={emphasis} note={note+'到价后仍需核实。'} link={link} retry={d.refresh} action={action}/>
  <Pool counts={[verified,justWatching,nearby,open.length-verified-justWatching-nearby]} total={open.length+first.pending.length} coverage={coverage}/>
  </div>
  <Daily d={d}/>

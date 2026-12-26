@@ -1,0 +1,153 @@
+/* The search dialog lives inside the rail, even when the rail is collapsed. */
+.os-rail dialog.finder {
+  --find-top: min(8dvh, 72px);
+  --find-max: calc(var(--find-height, 100dvh) - var(--find-top) - 16px);
+  width: min(616px, 100vw - 32px);
+  margin-top: var(--find-top);
+  max-height: var(--find-max);
+  font: 14px/1.5 var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--bg);
+  box-shadow: 0 18px 64px #0003;
+
+  & > div {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(var(--find-max) - 2px);
+    padding: 20px 20px 12px;
+  }
+  & button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    border-radius: 8px;
+    min-height: var(--kd-control, 40px);
+    padding: 4px 12px;
+    color: var(--fg);
+  }
+  & button:hover, & .find-list [role=row]:hover { background: var(--hover) }
+  & button:active { background: var(--active) }
+  & :is(button, a):focus-visible { outline: 2px solid var(--kd-focus, var(--ink)); outline-offset: 3px }
+  & .find-field {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 1px 1px 1px 11px;
+    border: 1px solid var(--kd-border, var(--minor));
+    border-radius: 12px;
+    color: var(--dim);
+  }
+  & .find-field:focus-within {
+    padding: 0 0 0 10px;
+    border: 2px solid var(--kd-focus, var(--ink));
+    color: var(--ink);
+  }
+  & .find-field input {
+    min-height: var(--kd-control, 40px);
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font: 400 16px/1.5 var(--ui-font);
+  }
+  & .find-field input::placeholder { color: var(--minor); opacity: 1 }
+  & .find-field .find-clear { width: var(--kd-control, 40px); padding: 0; flex: none }
+  & .find-field .find-clear:focus-visible { outline-offset: -5px }
+  & .choices { margin: 12px 0; gap: 4px 8px }
+  & .choices span { padding-inline-start: 8px; font-weight: 500 }
+  & .choices button[aria-pressed=true] { background: var(--active); font-weight: 500 }
+  & :is(.choices, .find-list) svg { width: 16px; height: 16px }
+  & small { color: var(--dim); font-size: 13px }
+  & .find-list {
+    min-height: 0;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    margin: 0 -4px;
+    padding: 0 4px;
+  }
+  & .find-list [role=row] {
+    gap: 8px;
+    border: none;
+    border-radius: 10px;
+    position: relative;
+  }
+  & .find-list [role=row][aria-selected=true] { background: var(--tab); color: var(--tab-text) }
+  & .find-list [aria-selected=true]::before {
+    content: '';
+    position: absolute;
+    inset: 12px auto 12px 0;
+    border-left: 3px solid currentColor;
+    border-radius: 4px;
+  }
+  & [role=gridcell]:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere }
+  & .find-list a {
+    padding: max(6px, (var(--kd-row, 48px) - 28px) / 2) 12px;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+  & .find-list a:focus-visible { outline-offset: -2px }
+  & .find-list b { font-weight: 500 }
+  & .find-list span { color: var(--dim); font-size: 14px; margin-inline-start: 4px }
+  & .find-list a small { line-height: 1.5; margin-top: 2px }
+  & [role=gridcell] + [role=gridcell] a {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--kd-control, 40px);
+    padding: 4px 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  & [role=gridcell] + [role=gridcell] a:hover { text-decoration: underline; text-underline-offset: 4px }
+  & p {
+    margin: 0;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    color: var(--dim);
+    font-size: 14px;
+    background: var(--soft);
+    border-radius: 12px;
+  }
+  & p button { color: var(--ink); text-decoration: underline; text-underline-offset: 4px }
+  & .find-empty { background: none; justify-content: center; padding-block: 32px }
+  & .find-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding: 12px 8px 0;
+    margin-top: 8px;
+    border-top: 1px solid var(--line);
+    color: var(--dim);
+    font-size: 13px;
+  }
+  & .find-keys kbd {
+    display: inline-block;
+    min-width: 22px;
+    text-align: center;
+    padding-inline: 4px;
+    margin-right: 4px;
+    border: 1px solid var(--edge);
+    border-radius: 5px;
+    font: 12px/20px var(--ui-font);
+  }
+}
+body[data-page] .os-rail .finder .find-field input:focus { outline: none }
+@media (max-width: 760px), (max-height: 510px), (pointer: coarse) {
+  .os-rail dialog.finder {
+    --find-top: max(12px, env(safe-area-inset-top));
+    & > div { padding: 12px }
+    & .choices { margin: 8px 0 }
+    & .choices button, & .find-bar > button { padding-inline: 8px }
+    & .find-list a, & [role=gridcell] + [role=gridcell] a { padding-inline: 8px }
+    & .find-keys { display: none }
+  }
+}

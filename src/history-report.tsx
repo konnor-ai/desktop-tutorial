@@ -1,4 +1,5 @@
 import React from 'react'
+import {History,ChevronDown} from 'lucide-react'
 import {sealed,token} from './desk-data'
 
 type RecordSet = {notes:string[],groups:{title:string;rows:string[][]}[]}
@@ -27,10 +28,10 @@ export function HistoricalResearch(){
   },[open])
   if(!token())return null
   return <details className="ds-panel archive-tables" onToggle={e=>set(e.currentTarget.open)}>
-    <summary>历史四行业排名 · 2026-12-09</summary>
+    <summary><History size={16} aria-hidden="true"/>历史四行业排名 <time>2026-12-09</time><ChevronDown size={16} aria-hidden="true"/></summary>
     {record===null?<p role="alert">历史报告暂时无法读取，请收起后重试。</p>:!record?<p>读取中…</p>:<>
       {record.notes.map((n,i)=><p key={i}>{n}</p>)}
-      {record.groups.map(g=><div key={g.title}><h3>{g.title}</h3><div className="ds-over"><table>
+      {record.groups.map(g=><div key={g.title}><h3>{g.title}</h3><div className="ds-over" role="region" tabIndex={0} aria-label={g.title+'，可横向滚动'}><table>
         <thead><tr>{g.rows[0].map((cell,i)=><th key={i}>{cell}</th>)}</tr></thead>
         <tbody>{g.rows.slice(1).map((row,i)=><tr key={i}>{row.map((cell,k)=><td key={k}>{cell}</td>)}</tr>)}</tbody>
       </table></div></div>)}

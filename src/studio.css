@@ -68,17 +68,6 @@ body :is(.ds-main,.ds-sub,.ds-bar>div,.us-main),body #holdings-map{width:100%;bo
 .ds-main .feature>a{background:#e1faea;color:#073e34;border-radius:8px;font-weight:620;min-height:37px;padding:6px 15px;margin-top:19px;font-size:13px;gap:11px}
 .ds-main .feature>a:hover{background:#fff}
 .summary-pool{padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:2px}
-.pool-total{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--fade);margin:8px 0 0}
-.pool-total b{font-size:36px;line-height:1.15;color:var(--ink);letter-spacing:-.02em;font-weight:630}
-.segments{display:flex;gap:4px;margin:14px 0 16px}
-.segments i{min-width:0;flex:1;border-radius:3px;height:14px}
-.segments:empty{background:var(--wash);height:10px}
-.c0{background:var(--blue)}.c1{background:var(--accent)}.c2{background:#e8a451}.c3{background:var(--rail)}
-.pool-keys{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 20px}
-.pool-keys span{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--tone)}
-.pool-keys span:nth-child(odd){padding-right:20px;border-right:1px solid var(--edge)}
-.pool-keys b{font-size:15px;color:var(--ink);margin-left:auto}
-.pool-keys i{height:8px;width:8px;border-radius:50%}
 .day-grid :is(.proximity,.today-news){padding:0}
 .day-grid :is(.proximity,.today-news) .ds-title{min-height:64px;padding:0 24px}
 .proximity h2 small{margin-left:6px;font-weight:450;letter-spacing:0}
@@ -348,10 +337,6 @@ body .us-main .ds-sector h2{font-size:18px;color:var(--ink)}
  .ds-main .feature>a{margin-top:10px;min-height:38px;font-size:12.5px;padding:6px 12px}
  .summary-pool{display:grid;grid-template-columns:1fr auto;padding:11px 16px 13px;align-items:center}
  .summary-pool .ds-title{justify-content:flex-start;gap:10px}.summary-pool .ds-title h2{font-size:15px}
- .summary-pool small{font-size:11px}.pool-total{margin:0;font-size:11px}.pool-total b{font-size:21px}
- .segments,.pool-keys{grid-column:1/-1}.segments{gap:3px;margin:10px 0}.segments i{height:9px}
- .pool-keys{display:flex;justify-content:space-between;gap:4px}.pool-keys span{font-size:11.5px;gap:4px}
- .pool-keys b{font-size:13px}.pool-keys span:nth-child(odd){padding:0;border:0}.pool-keys i{height:6px;width:6px}
  .day-grid :is(.proximity,.today-news) .ds-title{padding:0 15px;min-height:52px}
  .proximity .range-row{padding:9px 13px;gap:10px;grid-template-columns:minmax(80px,1.22fr) .76fr 1fr minmax(72px,.95fr);min-height:67px}
  .proximity .range-row>svg{display:none}.proximity .range-columns{min-height:33px;font-size:11.5px;padding-block:5px}
@@ -414,7 +399,7 @@ body .us-main .ds-sector h2{font-size:18px;color:var(--ink)}
 @media(max-width:380px){
  .ds-bar>div{gap:4px}.ds-bar .ds-logo{font-size:15px;gap:5px}.ds-bar .ds-logo svg{width:26px;height:26px}
  .ds-bar .pair-tools{gap:0}.toolbar-icon,.device-menu summary{width:33px}.ds-lock{gap:3px;margin-left:2px}
- .pool-keys i{display:none}.summary-pool{padding-inline:12px}.summary-pool .ds-title{gap:4px}
+ .summary-pool{padding-inline:12px}.summary-pool .ds-title{gap:4px}
  .proximity .range-row{gap:7px;grid-template-columns:1.3fr .85fr .85fr .98fr;padding-inline:10px}
  .range-row b{font-size:13px}.ds-main .feature h2{font-size:19px}.feature p{max-width:90%}
  .ds-sub{gap:2px}.ds-sub a{padding:7px}
@@ -464,7 +449,6 @@ body .sector-peek h3{margin:0}
  .ds-main .ds-rankrow .ticker>span+span{margin-left:0}
  .ds-main .ds-rankrow .ticker{line-height:1.3}
  .ds-main .rank-switch small{font-size:12px}
- .summary-pool .pool-keys b{margin-left:0}
 }
 
 /* Keep the unlock choices aligned and the long chart-source link inside a phone card. */

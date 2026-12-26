@@ -8212,7 +8212,9 @@ function aa(e) {
 					type: un.Solid,
 					color: n("--bg")
 				},
-				textColor: n("--dim")
+				textColor: n("--dim"),
+				fontFamily: t.fontFamily,
+				fontSize: 12
 			},
 			grid: {
 				horzLines: { color: r },

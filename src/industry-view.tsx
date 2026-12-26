@@ -25,19 +25,23 @@ export async function mount(host:HTMLElement){
   // The iframe has its own CSS cascade. Share only the display tokens.
   const syncTheme=()=>{
    const theme=getComputedStyle(document.body)
-   for(const key of ['--bg','--ink','--fg','--dim','--soft','--hover','--edge','--line','--choice','--rise','--fall']){
+   for(const key of ['--bg','--ink','--fg','--dim','--soft','--hover','--edge','--line','--choice','--rise','--fall','--ui-font','--kd-control','--kd-row','--kd-focus','--kd-border']){
     doc.documentElement.style.setProperty(key,theme.getPropertyValue(key))
    }
    for(const name of ['night','roomy'])doc.documentElement.classList.toggle(name,document.documentElement.classList.contains(name))
   }
   syncTheme()
   const observer=new MutationObserver(syncTheme)
-  observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
-  frame.contentWindow?.addEventListener('pagehide',()=>observer.disconnect(),{once:true})
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:['class','data-density']})
+  window.addEventListener('resize',syncTheme)
+  frame.contentWindow?.addEventListener('pagehide',()=>{
+   observer.disconnect()
+   window.removeEventListener('resize',syncTheme)
+  },{once:true})
   mountIndustryCharts(frame,data)
   createRoot(box).render(<div className="ds-main ds-sector-outer"><Sectors data={data.series} snapshot={<span className="industry-status" role="status">{data.asOf} 收盘快照 · 盘中请核对最新行情</span>} onJump={name=>{
  const doc=frame.contentDocument!,select=doc.querySelector('select')!
- select.value=name;select.dispatchEvent(new Event('change',{bubbles:true}));doc.querySelector('.hero-panel')?.scrollIntoView({behavior:'smooth'})
+ select.value=name;select.dispatchEvent(new Event('change',{bubbles:true}));doc.querySelector('.hero-panel')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
  }}/></div>)
  },{once:true})
  frame.srcdoc=template.replace('__INDUSTRY_SNAPSHOT__',()=>JSON.stringify(data).replaceAll('<','\\u003c'))

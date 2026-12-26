@@ -115,13 +115,13 @@ export function Review({rows,hub,version,message}:{rows:Row[],hub?:Hub,version:s
  <p>仅显示该股事件、提醒与成交。下方资产概览仍为全账户范围。</p>
  {!logs.length&&<p>该股票没有已关联的编号事件。{changes.length?'请查看下方提醒与复核记录。':'未查到已核实的提醒。'}</p>}
  <a href="#deals">查看该股成交 ↓</a></div>}
- <div className="review-totals">
+ <div className="review-totals" role="group" aria-label="当前复盘范围统计">
   <span><b>{logs.length}</b> 条有编号事件</span>
   <span><b>{companies.size}</b> 只证券有记录</span>
   <span><b>{confirmed.length}</b> 条提醒有同版送达凭证</span>
  </div>
  <small>{hub.eventGap?'首页与复盘修订不一致，事件待核。':event&&!selected?'所选修订不在当前包中，请重新选择。':
-  selected&&event===selected.id?'旧链接未指定修订，以下为当前记录。':'按修订查看。'}仅关联同一版的提醒和成交，其他记录可在下方查看。</small>
+  selected&&event===selected.id?'旧链接未指定修订，以下为当前记录。':''}仅关联同版提醒和成交，其他记录见下方。</small>
  {!!logs.length&&<div className="event-desk">
  <div className="event-index" role="group" aria-label="近期事件">{logs.slice(0,4).map(e=><button type="button" key={anchor(e)} aria-pressed={selected===e} onClick={()=>{
  setActive(anchor(e))
