@@ -1,7 +1,7 @@
 import {Controls,useChanges} from './organize'
 import {Sheet,StyleFlag} from './visual'
 import React from 'react'
-import {ChevronDown,CalendarClock,ListFilter,Search} from 'lucide-react'
+import {ChevronDown,CalendarClock,ListFilter,LockKeyhole,Search} from 'lucide-react'
 import {token,type Firm,type Hub,monitor,day,sectorLink,usePref,useOutlook,args,source} from './desk-data'
 import {metric,nextRun,safeAlternative,rankChange,type RankUpdate} from './rank-update'
 import {dateRange} from './freshness'
@@ -9,8 +9,10 @@ import {reviewStatus} from './outlook'
 import {alternatives,board} from './session'
 import {intervalChanged,Body,Connections,Alt,Evidence,Head,Select,unique,opts,useReturnPosition,type Desk} from './monitor'
 import {comparePublicFirms,filterResearch,readPublicResearch,type PublicResearch} from './public-research'
+import {readPrivateJournal} from './private-journal'
 import {HistoricalResearch} from './history-report'
 import './public-research.css'
+import './private-journal.css'
 
 function Substitute({f,items,tracked,excluded}:{f:Firm;items:Firm[];tracked:Set<string>;excluded:Set<string>}){
  const alt=safeAlternative(f.alt,excluded)
@@ -23,6 +25,32 @@ function Substitute({f,items,tracked,excluded}:{f:Firm;items:Firm[];tracked:Set<
  <small>{tracked.has(next.symbol)?'已在日常跟踪，避免重复计入。':'按行业综合名次顺延，仅供研究，未新增提醒。'}</small>
  {candidates.length>1&&<details><summary>按综合排名查看其余候补</summary>{candidates.filter(x=>x!==next).map(x=><p key={x.symbol}><a href={monitor+'?view=research&q='+x.symbol}>第 {x.rank} 名　{x.name}（{x.symbol}）↗</a>　{tracked.has(x.symbol)?'已跟踪':'仅研究'}</p>)}</details>}</div>
 }
+function PrivateJournal({record}:{record:unknown}){
+ const journal=readPrivateJournal(record,day())
+ if(!journal)return null
+ const first=journal.entries[0]
+ return <details className="ds-panel private-journal">
+  <summary>
+   <span className="journal-lead">
+    <span className="journal-meta">
+     <b><LockKeyhole size={15} aria-hidden="true"/>私人分析</b>
+     <time dateTime={journal.asOf}>{journal.asOf} 记录</time>
+    </span>
+    <span className="journal-headline">{first.title}</span>
+    <span className="journal-preview">{first.parts.map(part=>part.text).join('')}</span>
+   </span>
+   <ChevronDown size={17} aria-hidden="true"/>
+  </summary>
+  {journal.entries.map(entry=><article key={entry.title}>
+   <h3>{entry.title}</h3>
+   <p>{entry.parts.map((part,i)=>part.href?
+    <a key={i} href={part.href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{part.text}</a>:part.text)}</p>
+  </article>)}
+  <footer>
+   <a className="journal-source" href={journal.source} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">查看 Notion 原文 ↗</a>
+  </footer>
+ </details>
+}
 function MarketOutlook({busy}:{busy:boolean}){
  const out=useOutlook(busy)
  const [selection,choose]=React.useState('')
@@ -31,11 +59,11 @@ function MarketOutlook({busy}:{busy:boolean}){
  return <details className="ds-panel research-summary">
   <summary>
    <div className="outlook-lead">
-    <div><b>市场判断</b>
+    <div><b>{out?.state==='matched'?'市场判断与私人补充':'公开市场判断'}</b>
      {out&&<><time dateTime={out.date}>{out.date} 更新</time>
       <small className={expired?'due':''}>{reviewStatus(out.validThrough,today)}</small></>}
     </div>
-    {out?<p>{expired?'上期观点已到期。展开可查当时的判断和来源。':out.summary}</p>:
+    {out?<p>{expired?'上期观点已到期。展开可查当时的公开稿和来源。':out.summary}</p>:
       <p role="status">{out===undefined?'正在读取市场观点…':'市场观点未载入，请点「检查更新」重试。'}</p>}
    </div>
    <ChevronDown size={17} aria-hidden="true"/>
@@ -78,6 +106,7 @@ function MarketOutlook({busy}:{busy:boolean}){
 export default function Research({d}:{d:Desk}){
  const hub=token()?d.hub:undefined
  return <><Head d={d} note="2027　/　市场与公司" title="2027 研究"/>
+  {hub&&<PrivateJournal record={hub.privateJournal}/>}
   <MarketOutlook busy={d.busy}/>
   {hub?<><HistoricalResearch/><PrivateRankings d={d} hub={hub}/></>:<>
    {!d.busy&&token()&&<p className="ds-alert">完整研究版本待核，当前显示独立排名。请检查更新。</p>}

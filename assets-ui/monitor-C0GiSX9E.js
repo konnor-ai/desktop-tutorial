@@ -1,5 +1,5 @@
 import { A as e, C as t, Ct as n, D as r, F as i, M as a, N as o, P as s, R as c, S as l, V as u, X as d, Y as f, Z as p, _ as m, a as h, b as g, bt as _, c as v, ct as ee, d as y, dt as b, f as x, ft as S, g as C, gt as w, h as T, j as E, k as D, l as O, m as te, mt as k, n as A, o as j, p as M, q as N, r as P, s as F, st as ne, t as re, ut as ie, v as I, vt as L, w as R, x as ae, xt as oe, y as z, yt as B, z as V } from "./preferences-CW77rucK.js";
-import { c as H, d as U, t as se, u as ce } from "./nav-BGwAp_bn.js";
+import { c as H, d as U, t as se, u as ce } from "./nav-DSPvGdXN.js";
 import { r as W, t as le } from "./FreshnessPanel-BIfn3752.js";
 import { t as G } from "./refresh-cw-DnCZG-_H.js";
 import { t as ue } from "./chevron-up-BSKBOoJ7.js";
@@ -1127,7 +1127,7 @@ function yt({ d: e }) {
 	})] });
 }
 // src/monitor.tsx
-var bt = q.lazy(() => import("./research-DGzE9h4U.js")), xt = q.lazy(() => import("./review-Dx8aXDbz.js").then((e) => ({ default: e.Review }))), St = (e) => [...new Set(e.filter(Boolean))], Z = (e) => e.plan ? z(e) : te(e);
+var bt = q.lazy(() => import("./research-DNwGFQ-y.js")), xt = q.lazy(() => import("./review-Bvv3ZmBt.js").then((e) => ({ default: e.Review }))), St = (e) => [...new Set(e.filter(Boolean))], Z = (e) => e.plan ? z(e) : te(e);
 function Ct(t) {
 	return !r(t) || t.plan && D(t) || !t.plan && t.study && e(t) ? "quiet" : t.plan ? y(t) ? "amber" : "quiet" : t.study?.eligible ? t.close < (t.study.entryLow || t.study.low) ? "red" : x(t, !0) ? "blue" : x(t) ? "jade" : Vt(t) ? "amber" : "soft" : "quiet";
 }
