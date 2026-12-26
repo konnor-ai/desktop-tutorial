@@ -35,34 +35,42 @@ function MarketOutlook({busy}:{busy:boolean}){
      {out&&<><time dateTime={out.date}>{out.date} 更新</time>
       <small className={expired?'due':''}>{reviewStatus(out.validThrough,today)}</small></>}
     </div>
-    {out?<p>{expired?'上期观点已到期，展开查看当时的判断和依据。':out.summary}</p>:
+    {out?<p>{expired?'上期观点已到期。展开可查当时的判断和来源。':out.summary}</p>:
       <p role="status">{out===undefined?'正在读取市场观点…':'市场观点未载入，请点「检查更新」重试。'}</p>}
    </div>
    <ChevronDown size={17} aria-hidden="true"/>
   </summary>
   {out&&<>
    {expired&&<p><b>上期判断　</b>{out.summary}</p>}
-   {out.impact&&<p className="outlook-impact">{out.impact}</p>}
+   {out.state==='unverified'&&<p role="status">私人补充版本待核，仅显示公开稿。</p>}
+   {out.state==='expired'&&<p role="status">本期已到期，仅回看公开稿。</p>}
+   {out.impact&&<p className="outlook-impact">{out.impact} <small>{out.privateImpact?'仅解锁后可见':'本站公开可见'}</small></p>}
    {section&&<>
     <div className="outlook-switch" role="group" aria-label="市场研究分类">
      {out.sections.map(s=><button key={s.key} type="button" aria-pressed={section.key===s.key}
       aria-controls="outlook-cards" onClick={()=>choose(s.key)}>{s.key==='changes'&&expired?'当期变化':s.title}</button>)}
     </div>
+    <small>以下标记说明谁能看本站摘要。查看原文可能需要登录来源网站。</small>
     <div id="outlook-cards" className="outlook-cards">
      {section.items.map((item,i)=><article key={i}>
       <header><b>{item.title}</b>{item.label&&<small>{item.label}</small>}</header>
       <p>{item.detail}</p>
       <footer>
-       {item.date&&<time dateTime={item.date}>{item.date}</time>}
-       {item.validThrough&&<span className={item.validThrough<today?'due':''}>{reviewStatus(item.validThrough,today)}</span>}
-       {item.source?<a target="_blank" rel="noreferrer" href={item.source} aria-label={item.title+' · 查看来源'}>来源 ↗</a>:
-        section.key==='authors'&&<span>未附原文链接</span>}
+       <span>{item.restricted?'仅解锁后可见':'本站公开可见'}</span>
+       {item.date?<time dateTime={item.date}>{item.date}</time>:<span>原文日期待核</span>}
+       <span className={item.validThrough&&item.validThrough<today?'due':''}>
+        {item.historical?'仅作历史对照'+(item.validThrough?' · 截止 '+item.validThrough:''):
+         item.validThrough?'有效至 '+item.validThrough+(item.validThrough<today?' · 已到期，仅作历史对照':item.validThrough===today?' · 今日复核':''):'期限待核'}
+       </span>
+       {item.source?<a target="_blank" rel="noreferrer" href={item.source} aria-label={item.title+' · 查看来源'}>来源 · {new URL(item.source).hostname} ↗</a>:
+        <span>来源待补</span>}
       </footer>
      </article>)}
     </div>
    </>}
   </>}
   {out?.source&&<footer className="outlook-links">
+   <span>{out.privateSource?'仅解锁后可见':'本站公开可见'}</span>
    <a href={out.source} target="_blank" rel="noreferrer">{out.sourceLabel||'相关资料'} ↗</a>
   </footer>}
  </details>

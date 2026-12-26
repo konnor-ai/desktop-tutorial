@@ -5,7 +5,7 @@ let calendar:Calendar={A:{},HK:{}}
 let latest:Record<Market,string>={A:'',HK:''}
 type Previous={close:number;tradeDate:string;low?:number;high?:number;entryLow?:number;entryHigh?:number}
 import React from 'react'
-import {readOutlook} from './outlook'
+import {readPairedOutlook} from './outlook'
 import {matchesPosition,reviewState,type PositionReview} from './position-review'
 import {matchedSnapshot} from './broker-snapshot'
 import {confirmationDay} from './freshness'
@@ -269,22 +269,32 @@ export function usePref(k:string,first:string,force?:string|null){
  return [v,change] as const
 }
 export function useOutlook(busy:boolean){
- const [out,set]=React.useState<ReturnType<typeof readOutlook>>()
+ const t=token(), today=day()
+ // openPlans already checked the tracking edition. No extra request for account data.
+ const plan=t?cache.get('strategies.enc'):undefined
+ const pair=plan&&plan.key===t&&!snapshot.busy&&snapshot.version&&plan.value?.version===snapshot.version
+  ?plan.value.outlookPair:undefined
+ // A lock, day change or refresh invalidates the prior result even before effect cleanup.
+ const view=React.useMemo(()=>({}),[t,today,busy,pair])
+ type Outlook=Awaited<ReturnType<typeof readPairedOutlook>>
+ const [out,set]=React.useState<{view:object,value:Outlook}>()
  React.useEffect(()=>{
   if(busy)return
   let active=true
-  source('outlook.json').then(r=>r.json())
-   .then(async data=>{
-     const t=token()
-     if(t){
-       const privateNote=await sealed<{date:string;authors:unknown[];impact:string;source:string;sourceLabel:string}>('context.enc',t).catch(()=>null)
-       if(t!==token())return
-       if(privateNote&&privateNote.date===data.date)data={...data,...privateNote}
-     }
-     if(active)set(readOutlook(data,day()))
-   })
-   .catch(()=>{if(active)set(null)})
+  const current=()=>active&&token()===t&&day()===today
+  const access=t?{
+   pair,
+   async load(){
+    if(!current())throw Error()
+    return (await source('context.enc')).arrayBuffer()
+   },
+   async open(text:string){return current()?decrypt(text,t):null}
+  }:undefined
+  source('outlook.json').then(r=>r.arrayBuffer())
+   .then(bytes=>readPairedOutlook(bytes,today,access))
+   .then(value=>{if(current())set({view,value})})
+   .catch(()=>{if(current())set({view,value:null})})
   return ()=>{active=false}
- },[busy])
- return out
+ },[view,t,today,busy,pair])
+ return out?.view===view?out.value:undefined
 }

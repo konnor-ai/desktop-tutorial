@@ -1,7 +1,7 @@
-import { _ as e, a as t, c as n, d as r, f as i, g as a, h as o, i as s, l as c, m as l, n as u, p as d, r as f, s as p, t as m, u as h } from "./monitor-x9k-atD8.js";
-import { $ as g, Ct as _, E as v, N as y, O as b, P as x, T as S, _ as C, _t as w, ct as T, gt as E, ht as D, lt as O, mt as k, n as A, o as j, q as M, r as N, ut as P, vt as F, xt as I } from "./preferences-CuFioREr.js";
-import { i as L } from "./FreshnessPanel-DHbOd7p0.js";
-import { a as R, o as z, s as B } from "./nav-D4kQXhB7.js";
+import { _ as e, a as t, c as n, d as r, f as i, g as a, h as o, i as s, l as c, m as l, n as u, p as d, r as f, s as p, t as m, u as h } from "./monitor-C9rXPkh_.js";
+import { $ as g, Ct as _, E as v, N as y, O as b, P as x, T as S, _ as C, _t as w, ct as T, gt as E, ht as D, lt as O, mt as k, n as A, o as j, q as M, r as N, ut as P, vt as F, xt as I } from "./preferences-CW77rucK.js";
+import { i as L } from "./FreshnessPanel-BIfn3752.js";
+import { a as R, o as z, s as B } from "./nav-BGwAp_bn.js";
 // src/history-report.tsx
 var V = /* @__PURE__ */ _(I()), H = A();
 async function U(e) {
@@ -103,7 +103,7 @@ function K({ busy: e }) {
 				}), /* @__PURE__ */ (0, H.jsx)("small", {
 					className: o ? "due" : "",
 					children: T(t.validThrough, a)
-				})] })] }), t ? /* @__PURE__ */ (0, H.jsx)("p", { children: o ? "上期观点已到期，展开查看当时的判断和依据。" : t.summary }) : /* @__PURE__ */ (0, H.jsx)("p", {
+				})] })] }), t ? /* @__PURE__ */ (0, H.jsx)("p", { children: o ? "上期观点已到期。展开可查当时的判断和来源。" : t.summary }) : /* @__PURE__ */ (0, H.jsx)("p", {
 					role: "status",
 					children: t === void 0 ? "正在读取市场观点…" : "市场观点未载入，请点「检查更新」重试。"
 				})]
@@ -113,55 +113,76 @@ function K({ busy: e }) {
 			})] }),
 			t && /* @__PURE__ */ (0, H.jsxs)(H.Fragment, { children: [
 				o && /* @__PURE__ */ (0, H.jsxs)("p", { children: [/* @__PURE__ */ (0, H.jsx)("b", { children: "上期判断　" }), t.summary] }),
-				t.impact && /* @__PURE__ */ (0, H.jsx)("p", {
-					className: "outlook-impact",
-					children: t.impact
+				t.state === "unverified" && /* @__PURE__ */ (0, H.jsx)("p", {
+					role: "status",
+					children: "私人补充版本待核，仅显示公开稿。"
 				}),
-				i && /* @__PURE__ */ (0, H.jsxs)(H.Fragment, { children: [/* @__PURE__ */ (0, H.jsx)("div", {
-					className: "outlook-switch",
-					role: "group",
-					"aria-label": "市场研究分类",
-					children: t.sections.map((e) => /* @__PURE__ */ (0, H.jsx)("button", {
-						type: "button",
-						"aria-pressed": i.key === e.key,
-						"aria-controls": "outlook-cards",
-						onClick: () => r(e.key),
-						children: e.key === "changes" && o ? "当期变化" : e.title
-					}, e.key))
-				}), /* @__PURE__ */ (0, H.jsx)("div", {
-					id: "outlook-cards",
-					className: "outlook-cards",
-					children: i.items.map((e, t) => /* @__PURE__ */ (0, H.jsxs)("article", { children: [
-						/* @__PURE__ */ (0, H.jsxs)("header", { children: [/* @__PURE__ */ (0, H.jsx)("b", { children: e.title }), e.label && /* @__PURE__ */ (0, H.jsx)("small", { children: e.label })] }),
-						/* @__PURE__ */ (0, H.jsx)("p", { children: e.detail }),
-						/* @__PURE__ */ (0, H.jsxs)("footer", { children: [
-							e.date && /* @__PURE__ */ (0, H.jsx)("time", {
-								dateTime: e.date,
-								children: e.date
-							}),
-							e.validThrough && /* @__PURE__ */ (0, H.jsx)("span", {
-								className: e.validThrough < a ? "due" : "",
-								children: T(e.validThrough, a)
-							}),
-							e.source ? /* @__PURE__ */ (0, H.jsx)("a", {
-								target: "_blank",
-								rel: "noreferrer",
-								href: e.source,
-								"aria-label": e.title + " · 查看来源",
-								children: "来源 ↗"
-							}) : i.key === "authors" && /* @__PURE__ */ (0, H.jsx)("span", { children: "未附原文链接" })
-						] })
-					] }, t))
-				})] })
+				t.state === "expired" && /* @__PURE__ */ (0, H.jsx)("p", {
+					role: "status",
+					children: "本期已到期，仅回看公开稿。"
+				}),
+				t.impact && /* @__PURE__ */ (0, H.jsxs)("p", {
+					className: "outlook-impact",
+					children: [
+						t.impact,
+						" ",
+						/* @__PURE__ */ (0, H.jsx)("small", { children: t.privateImpact ? "仅解锁后可见" : "本站公开可见" })
+					]
+				}),
+				i && /* @__PURE__ */ (0, H.jsxs)(H.Fragment, { children: [
+					/* @__PURE__ */ (0, H.jsx)("div", {
+						className: "outlook-switch",
+						role: "group",
+						"aria-label": "市场研究分类",
+						children: t.sections.map((e) => /* @__PURE__ */ (0, H.jsx)("button", {
+							type: "button",
+							"aria-pressed": i.key === e.key,
+							"aria-controls": "outlook-cards",
+							onClick: () => r(e.key),
+							children: e.key === "changes" && o ? "当期变化" : e.title
+						}, e.key))
+					}),
+					/* @__PURE__ */ (0, H.jsx)("small", { children: "以下标记说明谁能看本站摘要。查看原文可能需要登录来源网站。" }),
+					/* @__PURE__ */ (0, H.jsx)("div", {
+						id: "outlook-cards",
+						className: "outlook-cards",
+						children: i.items.map((e, t) => /* @__PURE__ */ (0, H.jsxs)("article", { children: [
+							/* @__PURE__ */ (0, H.jsxs)("header", { children: [/* @__PURE__ */ (0, H.jsx)("b", { children: e.title }), e.label && /* @__PURE__ */ (0, H.jsx)("small", { children: e.label })] }),
+							/* @__PURE__ */ (0, H.jsx)("p", { children: e.detail }),
+							/* @__PURE__ */ (0, H.jsxs)("footer", { children: [
+								/* @__PURE__ */ (0, H.jsx)("span", { children: e.restricted ? "仅解锁后可见" : "本站公开可见" }),
+								e.date ? /* @__PURE__ */ (0, H.jsx)("time", {
+									dateTime: e.date,
+									children: e.date
+								}) : /* @__PURE__ */ (0, H.jsx)("span", { children: "原文日期待核" }),
+								/* @__PURE__ */ (0, H.jsx)("span", {
+									className: e.validThrough && e.validThrough < a ? "due" : "",
+									children: e.historical ? "仅作历史对照" + (e.validThrough ? " · 截止 " + e.validThrough : "") : e.validThrough ? "有效至 " + e.validThrough + (e.validThrough < a ? " · 已到期，仅作历史对照" : e.validThrough === a ? " · 今日复核" : "") : "期限待核"
+								}),
+								e.source ? /* @__PURE__ */ (0, H.jsxs)("a", {
+									target: "_blank",
+									rel: "noreferrer",
+									href: e.source,
+									"aria-label": e.title + " · 查看来源",
+									children: [
+										"来源 · ",
+										new URL(e.source).hostname,
+										" ↗"
+									]
+								}) : /* @__PURE__ */ (0, H.jsx)("span", { children: "来源待补" })
+							] })
+						] }, t))
+					})
+				] })
 			] }),
-			t?.source && /* @__PURE__ */ (0, H.jsx)("footer", {
+			t?.source && /* @__PURE__ */ (0, H.jsxs)("footer", {
 				className: "outlook-links",
-				children: /* @__PURE__ */ (0, H.jsxs)("a", {
+				children: [/* @__PURE__ */ (0, H.jsx)("span", { children: t.privateSource ? "仅解锁后可见" : "本站公开可见" }), /* @__PURE__ */ (0, H.jsxs)("a", {
 					href: t.source,
 					target: "_blank",
 					rel: "noreferrer",
 					children: [t.sourceLabel || "相关资料", " ↗"]
-				})
+				})]
 			})
 		]
 	});

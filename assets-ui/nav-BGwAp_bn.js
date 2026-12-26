@@ -1,5 +1,5 @@
-import { C as e, Ct as t, G as n, H as r, J as i, K as a, M as o, O as s, Q as c, U as l, _ as u, b as d, bt as f, d as p, it as m, k as h, n as g, o as _, ot as v, p as y, q as b, r as x, s as S, st as ee, t as C, ut as w, vt as T, w as E, xt as D, y as O, yt as k } from "./preferences-CuFioREr.js";
-import { n as A, t as j } from "./client-bvyTg2tG.js";
+import { C as e, Ct as t, G as n, H as r, J as i, K as a, M as o, O as s, Q as c, U as l, _ as u, b as d, bt as f, d as p, it as m, k as h, n as g, o as _, ot as v, p as y, q as b, r as x, s as S, st as ee, t as C, ut as w, vt as T, w as E, xt as D, y as O, yt as k } from "./preferences-CW77rucK.js";
+import { n as A, t as j } from "./client-cJEvGsPt.js";
 // node_modules/lucide-react/dist/esm/icons/book-open.mjs
 var te = {
 	name: "book-open",
