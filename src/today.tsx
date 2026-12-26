@@ -17,6 +17,7 @@ import {
   localDate,
   current,
 } from './desk-data'
+import {eventHref,eventLabel,safeEvent} from './event-version'
 import { appointments } from './agenda'
 import {reviewState} from './position-review'
 import type { Desk } from './monitor'
@@ -26,7 +27,7 @@ const kinds = ['优先核风险', '复核持仓', '接近或进入首笔区间',
 function tasks(d: Desk, privateView: boolean) {
   const buckets: Task[][] = kinds.map(() => [])
   const recent = new Map<string, NonNullable<Desk['recent']>[number]>()
-  if (!privateView) for (const e of d.recent || []) if (!recent.has(e.symbol)) recent.set(e.symbol, e)
+  if (token() && !privateView) for (const e of d.recent || []) if (safeEvent(e) && !recent.has(e.symbol)) recent.set(e.symbol, e)
   for (const r of d.rows) {
     const s = r.study,
       p = r.plan,
@@ -91,7 +92,7 @@ function tasks(d: Desk, privateView: boolean) {
       continue
     }
     if (ev) {
-      add(3, ev.time + ' · 近期复核', ev.title, monitor + '?view=review&event=' + encodeURIComponent(ev.id))
+      add(3, eventLabel(ev), ev.title, eventHref(monitor,ev))
       continue
     }
     if (!s.eligible) {

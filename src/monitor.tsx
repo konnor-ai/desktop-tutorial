@@ -1,3 +1,4 @@
+import {eventHref,eventLabel,safeEvent} from './event-version'
 import {metric} from './rank-update'
 import {watchCoverage,entryMarker,validWatchRange} from './watch-coverage'
 import {ReviewNote} from './ReviewNote'
@@ -175,9 +176,10 @@ export function Body({r,f,extra}:{r:Row;f?:Firm;extra?:React.ReactNode}){
 }
 export function Connections({r,d}:{r:Row,d:Desk}){
  const unlocked=!!token()
- const events=unlocked&&d.hub?.events.filter(e=>e.symbol===r.symbol).slice(0,4)||[]
+ const events=unlocked&&d.hub?.events?.filter(e=>safeEvent(e)&&e.symbol===r.symbol).slice(0,4)||[]
  return <div className="stock-links">
- {events.length>0&&<><b className="is-personal">相关记录</b>{events.map(e=><a className="is-personal" key={e.id} href={monitor+'?view=review&event='+encodeURIComponent(e.id)}>{e.time} · {e.title} ↗</a>)}</>}
+ {unlocked&&d.hub?.eventGap&&<small>事件修订待核</small>}
+ {events.length>0&&<><b className="is-personal">相关记录</b>{events.map(e=><a className="is-personal" key={e.id} href={eventHref(monitor,e)}>{e.title} · {eventLabel(e)} ↗</a>)}</>}
  {r.study&&<a href={monitor+'?view=research&q='+encodeURIComponent(r.symbol)}>{unlocked?'查行业排名、订单与估值':'查看行业研究'} ↗</a>}
  {unlocked&&r.plan&&<a href={monitor+'?view=review&stock='+r.symbol}>核对提醒与成交记录 ↗</a>}
  </div>
@@ -236,7 +238,7 @@ function Snapshot({d}:{d:Desk}){
  const [link,action]=d.partial?[undefined,'重新读取']:risks.length?[monitor+'?scope=all','复核跟踪']:
   verified||incomplete?[monitor+'?scope=first',verified?'查看首笔条件':'查看复核原因']:unlocked&&held.length?[root+'h/','查看持仓']:[monitor+'?scope=all','查看全部跟踪']
  const note=d.partial?'持仓未核实，暂时无法排除已持有的股票。':unlocked&&held.length?(active.length?'盘中条件和送达状态请查看实际提醒。':'当前为收盘复核。'):''
- const news=unlocked&&d.recent||[]
+ const news=unlocked&&d.recent?.filter(safeEvent)||[]
  const emphasis=incomplete?first.summary:risks.length?'低于下沿需先排查风险':verified?'先核订单兑现和止跌条件':justWatching||nearby?'仅观察 '+justWatching+' 只　接近观察 '+nearby+' 只':'暂无接近观察位的主板候选'
  return <><Head d={d} title="今日关注" note="投资观察　/　收盘速览"/>
  {d.error?<PriorCloses d={d}/>:<FreshnessPanel d={d} outlook={out}/>}
@@ -249,7 +251,7 @@ function Snapshot({d}:{d:Desk}){
  <div className="day-grid">
  <Proximity risk={risks.length>0} rows={work.slice(0,5)} incomplete={incomplete} coverage={coverage}/>
  {!unlocked?<Headlines rows={d.rows}/>:news.length?<section className="ds-panel today-news"><div className="ds-title"><h2>最近变化</h2><a href={monitor+'?view=review'}>查看复盘 <ArrowRight size={15}/></a></div>
- <div className="bulletins">{news.slice(0,4).map(e=><a className="ds-mini" key={e.id} href={monitor+'?view=review&event='+encodeURIComponent(e.id)}><i><FileText size={17}/></i><div><b>{e.title}</b><small>{d.rows.find(r=>r.symbol===e.symbol)?.name} · {e.symbol}</small><small>{e.time}</small></div><ChevronRight size={15}/></a>)}</div></section>:<section className="ds-panel bulletin-empty"><h2>公告与持仓变化</h2><p>{d.partial?'读取失败，请重新检查。':'暂无可核对的近期事件。'}</p></section>}
+ <div className="bulletins">{news.slice(0,4).map(e=><a className="ds-mini" key={e.id} href={eventHref(monitor,e)}><i><FileText size={17}/></i><div><b>{e.title}</b><small>{d.rows.find(r=>r.symbol===e.symbol)?.name} · {e.symbol}</small><small>{eventLabel(e)}</small></div><ChevronRight size={15}/></a>)}</div></section>:<section className="ds-panel bulletin-empty"><h2>公告与持仓变化</h2><p>{d.hub?.eventGap?'事件修订待核':d.partial?'读取失败，请重新检查。':'暂无可核对的近期事件。'}</p></section>}
  </div>
  <section className="ds-metrics">{stats.map(([t,n,info,v])=><a key={v} href={monitor+'?scope='+v}><span>{t}<ArrowUpRight size={14}/></span><b>{n}</b><small>{info}</small></a>)}</section>
  <div className={unlocked?'ds-split more-today':'more-today'}>{unlocked&&<section className="ds-panel"><div className="ds-title"><h2>持仓风险与计划</h2><a href={monitor+'?scope=held'}>全部持仓 ↗</a></div>
@@ -609,7 +611,7 @@ export function useReturnPosition(ready:boolean){
 export function Monitor({home=false}:{home?:boolean}){
  const requested=args.get('view')
  const view=requested==='review'&&!token()?'today':requested
- const d=useDesk(!!token()&&!home&&view!=='today')
+ const d=useDesk(!!token())
  useReturnPosition(d.rows.length>0&&view!=='review'&&view!=='research')
  return <main className={'ds-main '+(home?'today-page':view==='review'?'review-page':view==='research'?'research-page':'watch-page')}>{home||view==='today'?<Snapshot d={d}/>:view==='research'?<React.Suspense fallback={<p>正在打开研究榜…</p>}><Research d={d}/></React.Suspense>:view==='review'?<React.Suspense fallback={<p>正在打开复盘…</p>}><Review {...d}/></React.Suspense>:<Track d={d}/>}</main>
 }

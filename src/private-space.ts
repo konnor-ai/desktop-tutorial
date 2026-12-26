@@ -90,6 +90,13 @@ export function forget(base:string){
 export async function prepareSpace(base:string,args:URLSearchParams){
   // Drop legacy access fragments, preserving real report links after authentication.
   const hash=location.hash
+  // Strip private links immediately. Restore only a valid, unambiguous anchor
+  // after the stored device and current tab state have been verified.
+  const reviewPage=args.get('view')==='review' && /\/monitor\/(?:index\.html)?$/.test(location.pathname)
+  const requested=reviewPage && (/^#event(?:=|&|$)/.test(hash) || args.has('event'))
+  const safeAnchor=/^#event=EV-[0-9]{5,6}-[A-Za-z0-9_-]{1,100}~[1-9][0-9]{0,10}$/.test(hash)
+  const invalidLink=requested && ((!!hash && (!safeAnchor || args.has('event'))) ||
+    args.getAll('event').length>1 || (!hash && !/^EV-[0-9]{5,6}-[A-Za-z0-9_-]{1,100}$/.test(args.get('event')||'')))
   const business=/^#(portfolio|events|stock-ranking|valuation-detail|trade-detail|funds|stock-detail|deals|system|map-[a-z-]+)$/.test(hash)
   if(hash && hash!=='#industry' && !business)
     history.replaceState(null,'',location.pathname+location.search)
@@ -144,6 +151,14 @@ export async function prepareSpace(base:string,args:URLSearchParams){
     for(const k of blocked){url.searchParams.delete(k);args.delete(k)}
     if(business)url.hash=''
     if(url.href!==location.href)history.replaceState(null,'',url.href)
+  }
+  if(token() && !exiting && requested && (invalidLink || safeAnchor)){
+    const url=new URL(location.href)
+    url.searchParams.delete('event')
+    args.delete('event')
+    // An invalid link must not silently select the newest event, even on reload.
+    url.hash=invalidLink ? 'event=invalid' : hash
+    history.replaceState(null,'',url.href)
   }
   if(token())window.dispatchEvent(new Event('private-space-ready'))
   return !exiting

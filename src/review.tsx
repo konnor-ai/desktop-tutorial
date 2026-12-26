@@ -1,3 +1,4 @@
+import {anchor,disclosure,eventLabel,linked,safeEvent} from './event-version'
 import {matchedSnapshot,valuationSource} from './broker-snapshot'
 import {confirmationDay} from './freshness'
 import React from 'react'
@@ -47,7 +48,7 @@ export function Review({rows,hub,version,message}:{rows:Row[],hub?:Hub,version:s
  },[version])
  const heading=<div className="ds-head"><div><h1>投资复盘</h1></div><div className="desk-tools"><DisplaySettings/></div></div>
  if(!token())return null
- if(!hub)return <>{heading}<section className="ds-panel unlock review-access">
+ if(!hub||!version||hub.version!==version)return <>{heading}<section className="ds-panel unlock review-access">
   <RefreshCw size={18} aria-hidden="true"/><strong>核对复盘资料</strong>
   <p role="status">{message}</p>
   <button className="retry ds-primary" onClick={()=>location.reload()}>重新检查</button>
@@ -84,9 +85,10 @@ export function Review({rows,hub,version,message}:{rows:Row[],hub?:Hub,version:s
  const baseline=hub.stocks.filter(r=>match(r.symbol)&&r.news&&r.newsURL&&rows.some(q=>q.symbol===r.symbol)).map(r=>({symbol:r.symbol,name:r.name,time:r.date,kind:'公告复核快照',note:r.news,url:r.newsURL}))
  const events=[...changes,...baseline].sort((a,b)=>b.time.localeCompare(a.time))
  const trades=[...(a?.trades||[]),...(u?.chartTrades||[])].filter(t=>match(t.symbol)).sort((a,b)=>String(b.date).localeCompare(String(a.date)))
- const event=args.get('event')
- const logs=[...(hub.events||[])].filter(e=>match(e.symbol)).sort((a,b)=>Number(b.id===event)-Number(a.id===event))
- const selected=logs.slice(0,4).find(e=>e.id===active)?.id||logs[0]?.id
+ const event=active||new URLSearchParams(location.hash.slice(1)).get('event')||args.get('event')
+ const pinned=(e:Hub['events'][number])=>anchor(e)===event||e.id===event
+ const logs=(hub.events||[]).filter(e=>safeEvent(e)&&match(e.symbol)).sort((a,b)=>Number(pinned(b))-Number(pinned(a)))
+ const selected=event?logs.find(pinned):logs[0]
  function compareTrade(t:any){
   const sym=String(t.symbol).replace(/\.US$/,'')
   const domestic=pos.find(x=>x.symbol===t.symbol)
@@ -102,12 +104,11 @@ export function Review({rows,hub,version,message}:{rows:Row[],hub?:Hub,version:s
   const delta=100*(close/Number(t.price)-1)
   return <small className={'trade-move '+(delta>0?'up':delta<0?'down':'')}>{date} 收盘 {close} {domestic?'元':'美元'} · 较成交价 {delta>0?'+':''}{delta.toFixed(2)}%</small>
  }
- const confirmed=changes.filter(e=>e.kind==='已核实送达')
+ const confirmed=changes.filter(r=>r.kind==='已核实送达'&&logs.some(e=>linked(e,r)))
  const companies=new Set([...events,...logs].map(x=>x.symbol))
- const ids=new Set(logs.map(e=>e.symbol+'|'+e.id))
- const unlinked=events.filter(e=>!('event_id'in e)||!ids.has(e.symbol+'|'+e.event_id))
+ const unlinked=events.filter(r=>!logs.some(e=>linked(e,r)))
  const local=holdings.filter(r=>!r.symbol.endsWith('.HK')).length
- const eventRow=(e:typeof events[number],i:number)=><div key={i}><small>{localDate(e.time)} · {e.kind}</small><p>{e.note}</p>{'url' in e&&<a href={String(e.url)} rel="noreferrer" target="_blank">原公告 ↗</a>}</div>
+ const eventRow=(e:typeof events[number],i:number)=><div key={i}><small>{e.time.includes('T')&&!/(?:Z|[+-]\d\d:\d\d)$/.test(e.time)?'时间待核':localDate(e.time)} · {e.kind==='已核实送达'&&unlinked.includes(e)?'历史提醒已送达，未核实对应版本':e.kind}</small><p>{e.note}</p>{'url' in e&&<a href={String(e.url)} rel="noreferrer" target="_blank">原公告 ↗</a>}</div>
  return <>{heading}<div className="is-personal review-content">
  <section className="ds-panel"><div className="ds-title"><h2>最近变化与待核事项</h2><a href={monitor}>查看跟踪 ↗</a></div>
  {target&&<div className="review-focus"><b>{focused?focused.name+' · '+focused.symbol:'该证券不在跟踪池'}</b>　<a href={monitor+'?view=review'}>全部复盘</a>
@@ -117,44 +118,45 @@ export function Review({rows,hub,version,message}:{rows:Row[],hub?:Hub,version:s
  <div className="review-totals">
   <span><b>{logs.length}</b> 条有编号事件</span>
   <span><b>{companies.size}</b> 只证券有记录</span>
-  <span><b>{confirmed.length}</b> 条提醒有送达凭证</span>
+  <span><b>{confirmed.length}</b> 条提醒有同版送达凭证</span>
  </div>
- <small>{event&&logs[0]?.id===event?'已打开所选事件，其余按最近记录排序。':'按最近记录时间排列。'}只按同一证券和事件编号关联，缺少凭证时不推断已成交。</small>
+ <small>{hub.eventGap?'首页与复盘修订不一致，事件待核。':event&&!selected?'所选修订不在当前包中，请重新选择。':
+  selected&&event===selected.id?'旧链接未指定修订，以下为当前记录。':'按修订查看。'}仅关联同一版的提醒和成交，其他记录可在下方查看。</small>
  {!!logs.length&&<div className="event-desk">
- <div className="event-index" role="group" aria-label="近期事件">{logs.slice(0,4).map(e=><button type="button" key={e.id} aria-pressed={selected===e.id} onClick={()=>{
- setActive(e.id)
- const url=new URL(location.href);url.searchParams.set('event',e.id);history.replaceState(history.state,'',url)
+ <div className="event-index" role="group" aria-label="近期事件">{logs.slice(0,4).map(e=><button type="button" key={anchor(e)} aria-pressed={selected===e} onClick={()=>{
+ setActive(anchor(e))
+ const url=new URL(location.href);url.searchParams.delete('event');url.hash='event='+encodeURIComponent(anchor(e));history.replaceState(history.state,'',url)
  requestAnimationFrame(()=>{
   const group=document.querySelector<HTMLDetailsElement>('.event-desk .event-group')
   if(group)group.open=true
   if(innerWidth<=800)group?.scrollIntoView({block:'start'})
  })
  }}>
- <span><b>{e.title}</b><small>{e.time} · {e.symbol}</small></span><span className={'ds-tag '+(e.closed?'quiet':'amber')}>{e.closed?'已结束':'待跟进'}</span>
+ <span><b>{e.title}</b><small>{e.symbol} · {eventLabel(e)}</small></span><span className={'ds-tag '+(e.closed?'quiet':'amber')}>{e.closed?'已结束':'待跟进'}</span>
  </button>)}</div>
- {logs.filter(e=>e.id===selected).map(e=>{
- const thread=changes.filter(r=>r.event_id===e.id&&r.symbol===e.symbol)
- const deals=trades.filter(t=>t.symbol===e.symbol&&t.event_id===e.id)
+ {logs.filter(e=>e===selected).map(e=>{
+ const thread=changes.filter(r=>linked(e,r))
+ const deals=trades.filter(t=>linked(e,t))
  const name=rows.find(r=>r.symbol===e.symbol)?.name||hub.stocks.find(r=>r.symbol===e.symbol)?.name
- return <details key={e.id} className="event-group" open><summary><div><small>{e.time} · {name}（{e.symbol}） · {e.closed?'已结束':'待跟进'}</small><b>{e.title}</b></div></summary>
+ return <details key={anchor(e)} className="event-group" open><summary><div><small>{e.time} · {name}（{e.symbol}） · {e.closed?'已结束':'待跟进'}</small><b>{e.title}</b></div></summary>
  <div className="event-list"><div className="milestone"><b>原判断</b><p>{e.origin||'待核'}</p></div><div className="milestone"><b>本次变化</b><p>{e.result||'暂无新结论'}</p></div>
  {e.verify&&<div className="milestone"><b>下一步核实</b><p>{e.verify}</p></div>}
  <div className="milestone"><b>提醒与成交</b>{thread.map(eventRow)}
  {!thread.some(r=>r.kind==='已核实送达')&&<small>送达未确认</small>}
  {deals.length?deals.map((t,j)=><p key={j}>{t.date} · {t.side==='BUY'?'买入':'卖出'} {t.quantity} × {t.price}{compareTrade(t)}</p>):<small>关联成交未确认</small>}</div>
- <small>{e.id} · 第 {e.revision} 版</small><a href={jump(e.symbol)}>当前跟踪 ↗</a></div></details>
+ <small>{e.id} · {eventLabel(e,true)}</small>{disclosure(e)&&<a href={disclosure(e)} target="_blank" rel="noopener noreferrer">查看原公告 ↗</a>}<a href={jump(e.symbol)}>当前跟踪 ↗</a></div></details>
  })}
  </div>}
 
  </section>
  <section className="ds-panel"><details><summary>全部事件与公告 · 选股票查看</summary>
  {Array.from(companies).map(s=><details className="event-group" key={s}><summary>{rows.find(r=>r.symbol===s)?.name}（{s}）</summary>
- {logs.filter(e=>e.symbol===s).map(e=><div className="event-list" key={e.id}><small>{e.time} · {e.id} · 第 {e.revision} 版</small><b>{e.title}</b><p>原判断　{e.origin||'待核'}</p><p>最新记录　{e.result||'待核'}</p>
- {e.verify&&<p>{e.verify}</p>}{changes.filter(r=>r.event_id===e.id&&r.symbol===s).map(eventRow)}
- <small>{changes.some(r=>r.event_id===e.id&&r.symbol===s&&r.kind==='已核实送达')?'有送达凭证':'送达未确认'} · {trades.some(t=>t.event_id===e.id&&t.symbol===s)?'已关联成交':'关联成交未确认'}</small></div>)}
- {unlinked.some(x=>x.symbol===s)&&<div className="event-list"><b>独立记录 · 未关联事件</b>{unlinked.filter(x=>x.symbol===s).map(eventRow)}</div>}
+ {logs.filter(e=>e.symbol===s).map(e=><div className="event-list" key={anchor(e)}><small>{e.id} · {eventLabel(e,true)}</small><b>{e.title}</b><p>原判断　{e.origin||'待核'}</p><p>最新记录　{e.result||'待核'}</p>
+ {e.verify&&<p>{e.verify}</p>}{changes.filter(r=>linked(e,r)).map(eventRow)}
+ <small>{changes.some(r=>r.kind==='已核实送达'&&linked(e,r))?'有送达凭证':'送达未确认'} · {trades.some(t=>linked(e,t))?'已关联成交':'关联成交未确认'}</small></div>)}
+ {unlinked.some(x=>x.symbol===s)&&<div className="event-list"><b>独立记录 · 未关联当前修订</b>{unlinked.filter(x=>x.symbol===s).map(eventRow)}</div>}
  <a href={jump(s)}>当前跟踪 ↗</a></details>)}
- </details><details><summary>已送达提醒与区间复核 · {changes.length} 条</summary>{!changes.length&&<p>暂无已核实记录。</p>}{changes.map((e,i)=><div key={i}><b>{e.name}（{e.symbol}）</b>{eventRow(e,i)}</div>)}</details></section>
+ </details><details><summary>历史提醒与区间复核 · {changes.length} 条</summary>{!changes.length&&<p>暂无已核实记录。</p>}{changes.map((e,i)=><div key={i}><b>{e.name}（{e.symbol}）</b>{eventRow(e,i)}</div>)}</details></section>
 
  <div className="ds-flash review-coverage">
   <b>分市场查看，不合计为总资产。其他账户、现金和基金份额未完整确认。</b>

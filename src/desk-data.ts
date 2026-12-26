@@ -50,7 +50,7 @@ async function reviewSnapshot(key:string){
  }catch{return null}
 }
 export async function openPlans(token:string,version:string,rows:Row[]){
- const data=await sealed<{recent?:Brief[],symbols:string[],overlap:string[],universe:number,previous?:Record<string,Previous>,version:string;guard:string;positions:(Quote&{plan:Plan})[];positionReviews?:Record<string,PositionReview>}>('strategies.enc',token)
+ const data=await sealed<{eventsDigest?:string,recent?:Brief[],symbols:string[],overlap:string[],universe:number,previous?:Record<string,Previous>,version:string;guard:string;positions:(Quote&{plan:Plan})[];positionReviews?:Record<string,PositionReview>}>('strategies.enc',token)
  if(!data.guard||data.version!==version||!matching(data.symbols,data.positions.map(p=>p.symbol))||!matching(data.overlap,rows.filter(r=>data.symbols.includes(r.symbol)).map(r=>r.symbol)))throw Error()
  const map=new Map(rows.map(r=>[r.symbol,r]))
  const snapshot=data.positionReviews?await reviewSnapshot(token):null
@@ -64,7 +64,7 @@ export async function openPlans(token:string,version:string,rows:Row[]){
   map.set(p.symbol,r?{...r,plan:p.plan,planExpiresAt:p.planExpiresAt,positionReview}:{...p,previous:data.previous?.[p.symbol],positionReview})
  }
  if(map.size!==data.universe)throw Error()
- return {rows:Array.from(map.values()),recent:data.recent}
+ return {rows:Array.from(map.values()),recent:data.recent,eventsDigest:data.eventsDigest}
 }
 export async function studies(){
  const [data,closes]=await Promise.all([
@@ -109,7 +109,8 @@ export const monitor=root+'monitor/'
 export const jump=(code:string)=>monitor+'?q='+encodeURIComponent(code)
 
 export type Firm={valuationStatus?:string;trackingRank?:number;previousRank?:number|null;rankReason?:string;researchedOn?:string;symbol:string;name:string;industry:string;rank:number;ind:number;pen:number;star:number|null;raw:number|null;verified:string;sourceCount:string;score:number;price:string|number|null;date:string;currency:string;style:string;permission:string;role:string;pe:string|number|null;pb:string|number|null;forward:string;priced:string;pct:[number,number]|null;next:string;evidence:string;value:string;url:string;alt:string;news:string;newsURL:string;thesis:string;period:string;cash:string;unit:string;income:string;revenue:string}
-export type Hub={rankUpdate?:RankUpdate;agenda?:import('./agenda').Appointment[];events:{id:string;time:string;symbol:string;title:string;origin:string;result:string;verify:string;revision:number;closed:boolean}[];ranks:Record<string,string[]>;version:string;stocks:Firm[];stamp:string;timeline:{event_id?:string;symbol:string;kind:string;time:string;note:string}[];status:Record<string,any>;lastCheck:string;lastQuote:string;checked:number;funds:Record<string,string>[]}
+import {paired,type EventBrief as Brief} from './event-version'
+export type Hub={rankUpdate?:RankUpdate;agenda?:import('./agenda').Appointment[];events:(Brief&{origin:string;result:string;verify:string;closed:boolean})[];eventGap?:boolean;ranks:Record<string,string[]>;version:string;stocks:Firm[];stamp:string;timeline:{event_id?:string;symbol:string;kind:string;time:string;note:string}[];status:Record<string,any>;lastCheck:string;lastQuote:string;checked:number;funds:Record<string,string>[]}
 export async function decrypt(text:string,t:string){
  const bytes=(v:string)=>Uint8Array.from(atob(v),x=>x.charCodeAt(0))
  const buf=bytes(text.trim()),k=await crypto.subtle.importKey('raw',bytes(t.replace(/-/g,'+').replace(/_/g,'/')),'AES-GCM',false,['decrypt'])
@@ -130,7 +131,6 @@ export async function getHub(t:string):Promise<Hub>{
  if(!o.version||!o.stocks?.length||!o.ranks||!matching(Object.values(o.ranks).flat(),o.stocks.map(x=>x.symbol))||o.stocks.some(f=>o.ranks[f.industry]?.[f.rank-1]!==f.symbol))throw Error('研究版本')
  return {...o,stocks:o.stocks.map(f=>({...f,researchedOn:o.stamp}))}
 }
-type Brief=Pick<Hub['events'][number],'symbol'|'time'|'title'|'id'|'revision'>
 type Snapshot={recent?:Brief[],rows:Row[],version:string,hub?:Hub,message:string,busy:boolean,partial?:boolean,error?:boolean,checked?:number,fallback?:ReturnType<typeof publicCloseRows>}
 let lastPublic:Snapshot['fallback']
 let snapshot:Snapshot={rows:[],version:'',message:'正在核对收盘与区间版本',busy:true}
@@ -171,9 +171,13 @@ const start=()=> {
    if(b.status==='fulfilled'&&b.value&&matchesTracking(b.value,rows,version))hub=b.value
    if(v.status==='fulfilled'){
     shown=v.value.rows;recent=v.value.recent;message='持仓已解锁'+(needHub&&!hub?' · 研究版本待核':'')
+    if(!hub)recent=[]
+    if(hub&&!await paired(recent,hub.events||[],v.value.eventsDigest)){
+     hub={...hub,events:[],eventGap:true};recent=[];message+=' · 事件修订待核'
+    }
    }else return suspend('持仓文件加载失败或版本不一致',true)
   }
-  if(token()===t){
+  if(request===generation&&token()===t){
    shown=displayResearch(shown,hub).map(r=>({...r,previous:verifiedPrevious(r.symbol,r.tradeDate,r.previous,sessions)}))
    lastPublic=publicPrices
    calendar=sessions
